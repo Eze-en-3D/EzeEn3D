@@ -4,16 +4,164 @@
   const WEB3FORMS_ACCESS_KEY = "9cd30c6e-e2b0-4636-9478-f7c610752891";
   const SHOP_URL = "https://ezeen3d.mitiendanube.com/";
   const SHOP_PRODUCTS_URL = "https://ezeen3d.mitiendanube.com/productos/";
-  const WHATSAPP_URL =
-    "https://wa.me/5491176445565?text=Hola%20Eze%2C%20quiero%20pedir%20presupuesto%20para%20una%20impresi%C3%B3n%203D%20a%20pedido.";
+
+  const localeConfigs = {
+    es: {
+      numberLocale: "es-AR",
+      mobileMenu: "Menú móvil",
+      openMenu: "Abrir menú",
+      closeMenu: "Cerrar menú",
+      routes: {
+        home: "/",
+        onDemand: "/impresion-3d-a-pedido/",
+        spares: "/repuestos-impresos-3d/",
+        custom: "/productos-personalizados/",
+        shop: "/tienda/",
+        contact: "/contacto/",
+        policies: "/politicas-de-impresion-3d/",
+      },
+      nav: ["Inicio", "Impresión 3D a pedido", "Repuestos", "Personalizados", "Tienda", "Contacto"],
+      policy: "Políticas de impresión 3D",
+      shopKeywords: ["tienda"],
+      readyKeywords: ["productos listos para comprar"],
+      openShop: "Abrir tienda online",
+      calculator: {
+        reset: "restaurar valores base",
+        moneyLabels: {
+          filamentKg: "Precio KG",
+          kwh: "Precio kWh",
+          spareParts: "Precio repuestos",
+          supplies: "Insumos",
+        },
+      },
+      contact: {
+        unavailable: "El formulario no está configurado. Escribinos por WhatsApp y te respondemos ahí.",
+        sending: "Enviando consulta...",
+        success: "Consulta enviada. Te respondemos apenas podamos.",
+        error: "No pudimos enviar el formulario. Probá por WhatsApp o Instagram.",
+        subject: "Nueva consulta desde Eze en 3D",
+      },
+    },
+    en: {
+      numberLocale: "en-US",
+      mobileMenu: "Mobile menu",
+      openMenu: "Open menu",
+      closeMenu: "Close menu",
+      routes: {
+        home: "/en/",
+        onDemand: "/en/3d-printing-on-demand/",
+        spares: "/en/3d-printed-spare-parts/",
+        custom: "/en/custom-3d-printed-products/",
+        shop: "/en/shop/",
+        contact: "/en/contact/",
+        policies: "/en/3d-printing-policies/",
+      },
+      nav: ["Home", "On-demand 3D printing", "Spare parts", "Custom products", "Shop", "Contact"],
+      policy: "3D printing policies",
+      shopKeywords: ["shop"],
+      readyKeywords: ["ready-to-buy products"],
+      openShop: "Open online shop",
+      calculator: {
+        reset: "restore default values",
+        moneyLabels: {
+          filamentKg: "Price per kg",
+          kwh: "Price per kWh",
+          spareParts: "Spare-parts cost",
+          supplies: "Supplies",
+        },
+      },
+      contact: {
+        unavailable: "The form is not configured. Message us on WhatsApp and we will reply there.",
+        sending: "Sending inquiry...",
+        success: "Inquiry sent. We will reply as soon as possible.",
+        error: "We could not send the form. Please try WhatsApp or Instagram.",
+        subject: "New inquiry from Eze en 3D",
+      },
+    },
+    pt: {
+      numberLocale: "pt-BR",
+      mobileMenu: "Menu móvel",
+      openMenu: "Abrir menu",
+      closeMenu: "Fechar menu",
+      routes: {
+        home: "/pt/",
+        onDemand: "/pt/impressao-3d-sob-demanda/",
+        spares: "/pt/pecas-de-reposicao-impressas-em-3d/",
+        custom: "/pt/produtos-personalizados-impressos-em-3d/",
+        shop: "/pt/loja/",
+        contact: "/pt/contato/",
+        policies: "/pt/politicas-de-impressao-3d/",
+      },
+      nav: ["Início", "Impressão 3D sob demanda", "Peças de reposição", "Personalizados", "Loja", "Contato"],
+      policy: "Políticas de impressão 3D",
+      shopKeywords: ["loja"],
+      readyKeywords: ["produtos prontos"],
+      openShop: "Abrir loja online",
+      calculator: {
+        reset: "restaurar valores padrão",
+        moneyLabels: {
+          filamentKg: "Preço por kg",
+          kwh: "Preço por kWh",
+          spareParts: "Custo de reposição",
+          supplies: "Insumos",
+        },
+      },
+      contact: {
+        unavailable: "O formulário não está configurado. Fale pelo WhatsApp e responderemos por lá.",
+        sending: "Enviando consulta...",
+        success: "Consulta enviada. Responderemos assim que possível.",
+        error: "Não foi possível enviar o formulário. Tente pelo WhatsApp ou Instagram.",
+        subject: "Nova consulta pelo site Eze en 3D",
+      },
+    },
+    ru: {
+      numberLocale: "ru-RU",
+      mobileMenu: "Мобильное меню",
+      openMenu: "Открыть меню",
+      closeMenu: "Закрыть меню",
+      routes: {
+        home: "/ru/",
+        onDemand: "/ru/3d-pechat-na-zakaz/",
+        spares: "/ru/zapchasti-3d-pechat/",
+        custom: "/ru/individualnye-izdeliya-3d-pechat/",
+        shop: "/ru/magazin/",
+        contact: "/ru/kontakty/",
+        policies: "/ru/politika-3d-pechati/",
+      },
+      nav: ["Главная", "3D-печать на заказ", "Запчасти", "Индивидуальные изделия", "Магазин", "Контакты"],
+      policy: "Правила 3D-печати",
+      shopKeywords: ["магазин"],
+      readyKeywords: ["готовые товары"],
+      openShop: "Открыть интернет-магазин",
+      calculator: {
+        reset: "восстановить значения",
+        moneyLabels: {
+          filamentKg: "Цена за кг",
+          kwh: "Цена за кВт·ч",
+          spareParts: "Стоимость запчастей",
+          supplies: "Расходники",
+        },
+      },
+      contact: {
+        unavailable: "Форма не настроена. Напишите нам в WhatsApp, и мы ответим там.",
+        sending: "Отправка запроса...",
+        success: "Запрос отправлен. Мы ответим как можно скорее.",
+        error: "Не удалось отправить форму. Напишите нам в WhatsApp или Instagram.",
+        subject: "Новый запрос с сайта Eze en 3D",
+      },
+    },
+  };
+
+  const siteLocale = getSiteLocale();
+  const localeConfig = localeConfigs[siteLocale];
 
   const primaryNavItems = [
-    ["Inicio", "/"],
-    ["Impresión 3D a pedido", "/impresion-3d-a-pedido/"],
-    ["Repuestos", "/repuestos-impresos-3d/"],
-    ["Personalizados", "/productos-personalizados/"],
-    ["Tienda", "/tienda/"],
-    ["Contacto", "/contacto/"],
+    [localeConfig.nav[0], localeConfig.routes.home],
+    [localeConfig.nav[1], localeConfig.routes.onDemand],
+    [localeConfig.nav[2], localeConfig.routes.spares],
+    [localeConfig.nav[3], localeConfig.routes.custom],
+    [localeConfig.nav[4], localeConfig.routes.shop],
+    [localeConfig.nav[5], localeConfig.routes.contact],
   ];
 
   const currencyData = {
@@ -66,12 +214,7 @@
     "profitMultiplier",
   ];
   const moneyFields = ["filamentKg", "kwh", "spareParts", "supplies"];
-  const moneyLabelByField = {
-    filamentKg: "Precio KG",
-    kwh: "Precio kWh",
-    spareParts: "Precio repuestos",
-    supplies: "Insumos",
-  };
+  const moneyLabelByField = localeConfig.calculator.moneyLabels;
 
   const baseForm = {
     filamentKg: 25000,
@@ -112,7 +255,7 @@
       menu = document.createElement("nav");
       menu.id = "mobile-menu";
       menu.className = "mobile-menu";
-      menu.setAttribute("aria-label", "Menú móvil");
+      menu.setAttribute("aria-label", localeConfig.mobileMenu);
       menu.hidden = true;
 
       for (const [label, href] of primaryNavItems) {
@@ -145,21 +288,22 @@
 
     function setMenuOpen(open) {
       button.setAttribute("aria-expanded", String(open));
-      button.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+      button.setAttribute("aria-label", open ? localeConfig.closeMenu : localeConfig.openMenu);
       button.innerHTML = open ? closeIcon : menuIcon;
       menu.hidden = !open;
     }
   }
 
   function initPolicyLink() {
-    if (normalizePath(window.location.pathname) !== "/") return;
+    if (normalizePath(window.location.pathname) !== normalizePath(localeConfig.routes.home)) return;
 
     const footerNav = document.querySelector(".site-footer nav");
     if (!footerNav) return;
+    if (footerNav.querySelector(`a[href="${localeConfig.routes.policies}"]`)) return;
 
     const link = document.createElement("a");
-    link.href = "/politicas-de-impresion-3d/";
-    link.textContent = "Políticas de impresión 3D";
+    link.href = localeConfig.routes.policies;
+    link.textContent = localeConfig.policy;
     footerNav.append(link);
   }
 
@@ -185,10 +329,14 @@
 
   function initShopLinks() {
     const shopButtons = [...document.querySelectorAll("a")].filter((link) =>
-      link.textContent.toLowerCase().includes("tienda")
+      localeConfig.shopKeywords.some((keyword) =>
+        link.textContent.toLocaleLowerCase().includes(keyword)
+      )
     );
     const productButtons = [...document.querySelectorAll("a")].filter((link) =>
-      link.textContent.toLowerCase().includes("productos listos para comprar")
+      localeConfig.readyKeywords.some((keyword) =>
+        link.textContent.toLocaleLowerCase().includes(keyword)
+      )
     );
 
     [...shopButtons, ...productButtons].forEach((link) => {
@@ -205,12 +353,12 @@
       link.rel = "noopener noreferrer";
     });
 
-    document.querySelectorAll('a[href="' + WHATSAPP_URL + '"]').forEach((link) => {
-      if (!link.textContent.toLowerCase().includes("tienda")) return;
+    document.querySelectorAll('a[href*="wa.me"]').forEach((link) => {
+      if (!localeConfig.shopKeywords.some((keyword) => link.textContent.toLocaleLowerCase().includes(keyword))) return;
       link.href = SHOP_URL;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.firstChild.textContent = "Abrir tienda online";
+      link.firstChild.textContent = localeConfig.openShop;
     });
   }
 
@@ -259,7 +407,7 @@
 
     [...document.querySelectorAll(".calculator-section button")]
       .find((button) =>
-        button.textContent.toLowerCase().includes("restaurar valores base")
+        button.textContent.toLocaleLowerCase().includes(localeConfig.calculator.reset)
       )
       ?.addEventListener("click", () => {
         form = { ...baseForm };
@@ -341,15 +489,14 @@
       const formData = new FormData(form);
 
       if (!WEB3FORMS_ACCESS_KEY) {
-        status.textContent =
-          "El formulario no esta configurado. Escribinos por WhatsApp y te respondemos ahi.";
+        status.textContent = localeConfig.contact.unavailable;
         return;
       }
 
       formData.append("access_key", WEB3FORMS_ACCESS_KEY);
-      formData.append("subject", "Nueva consulta desde Eze en 3D");
+      formData.append("subject", localeConfig.contact.subject);
 
-      status.textContent = "Enviando consulta...";
+      status.textContent = localeConfig.contact.sending;
       if (submitButton) submitButton.disabled = true;
 
       try {
@@ -362,12 +509,10 @@
           throw new Error("No se pudo enviar el formulario");
         }
         form.reset();
-        status.textContent =
-          "Consulta enviada. Te respondemos apenas podamos.";
+        status.textContent = localeConfig.contact.success;
         trackConversion("quote_form_submit", { location: "contact_form" });
       } catch (error) {
-        status.textContent =
-          "No pudimos enviar el formulario. Probá por WhatsApp o Instagram.";
+        status.textContent = localeConfig.contact.error;
       } finally {
         if (submitButton) submitButton.disabled = false;
       }
@@ -419,6 +564,14 @@
     return pathname.replace(/\/+$/, "") || "/";
   }
 
+  function getSiteLocale() {
+    const lang = document.documentElement.lang.toLowerCase();
+    if (lang.startsWith("en")) return "en";
+    if (lang.startsWith("pt")) return "pt";
+    if (lang.startsWith("ru")) return "ru";
+    return "es";
+  }
+
   function getLinkLocation(link) {
     if (link.closest(".site-header")) return "header";
     if (link.closest(".whatsapp-float")) return "floating_button";
@@ -451,7 +604,7 @@
 
   function formatMoney(value, currency) {
     const config = currencyData[currency];
-    return `${config.label} ${new Intl.NumberFormat(config.locale, {
+    return `${config.label} ${new Intl.NumberFormat(localeConfig.numberLocale, {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(value)}`;

@@ -34,3 +34,17 @@ Ese comando abre un servidor local, pero no genera la web final. La web final so
 - Si se crea una pagina nueva que debe aparecer en Google, agregarla a `sitemap.xml`.
 - Si se cambian valores o contenido de la calculadora, revisar `calculadora/index.html` y `site.js`.
 - Mantener `styles.css` como hoja de estilos compartida.
+
+## Versiones por idioma
+
+- La version principal en `/` siempre es español de Argentina.
+- Ingles vive bajo `/en/`, portugues de Brasil bajo `/pt/` y ruso bajo `/ru/`.
+- Cada version tiene HTML estatico, URL canonica propia, enlaces `hreflang` y un selector de idioma en el pie.
+- Las traducciones y rutas se mantienen en `scripts/i18n-data.mjs`.
+- Despues de modificar una pagina en español o una traduccion, ejecutar:
+
+```bash
+npm run build:locales
+```
+
+Ese comando actualiza las paginas localizadas y los archivos `sitemap.xml` de la raiz y de `public/`.
