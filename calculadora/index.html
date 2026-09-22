@@ -99,32 +99,8 @@
       <main id="contenido">
         <section class="calculator-section section-block calculator-first">
           <div class="container">
-            <div class="calculator-hero-copy">
-              <p class="eyebrow">Calculadora online</p>
-              <h1>Calculadora de costos de impresión 3D</h1>
-              <p class="lead">
-                Estimá el precio base de una pieza impresa en 3D con filamento,
-                tiempo de impresión, electricidad, desgaste de máquina, insumos,
-                margen de error y ganancia. Es una referencia rápida para
-                presupuestos de impresión 3D en Argentina.
-              </p>
-              <ul class="calculator-meta" aria-label="Datos que calcula la herramienta">
-                <li>Material por gramos de filamento</li>
-                <li>Luz por consumo y tiempo</li>
-                <li>Desgaste por repuestos</li>
-                <li>Margen de error y ganancia</li>
-              </ul>
-            </div>
             <div class="calculator-intro">
-              <div>
-                <p class="eyebrow">Estimación orientativa</p>
-                <h2>Calculá material, tiempo, luz, desgaste e insumos</h2>
-                <p>
-                  Usala como referencia. Para un pedido real, el presupuesto
-                  final se confirma después de revisar archivo, foto, medidas,
-                  material, terminación y uso de la pieza.
-                </p>
-              </div>
+              <h1>Calculadora de costos de impresión 3D</h1>
               <div class="currency-switch" aria-label="Cambiar moneda">
                 <button class="active" type="button">ARS $</button>
                 <button class="" type="button">USD US$</button>
@@ -137,27 +113,27 @@
                   <h3>Gastos fijos</h3>
                   <label class="number-field">
                     <span>Precio KG (ARS $)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="25000" />
+                    <input type="number" inputmode="decimal" min="0" step="100" value="25000" />
                   </label>
                   <label class="number-field">
                     <span>Precio kWh (ARS $)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="140" />
+                    <input type="number" inputmode="decimal" min="0" step="10" value="140" />
                   </label>
                   <label class="number-field">
                     <span>Consumo real por hora (W)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="120" />
+                    <input type="number" inputmode="decimal" min="0" step="10" value="120" />
                   </label>
                   <label class="number-field">
                     <span>Desgaste máquina (horas)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="4300" />
+                    <input type="number" inputmode="decimal" min="0" step="100" value="4300" />
                   </label>
                   <label class="number-field">
                     <span>Precio repuestos (ARS $)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="150000" />
+                    <input type="number" inputmode="decimal" min="0" step="100" value="150000" />
                   </label>
                   <label class="number-field">
                     <span>Margen de error (%)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="5" />
+                    <input type="number" inputmode="decimal" min="0" step="1" value="15" />
                   </label>
                 </section>
                 <section class="form-panel" aria-label="Pieza">
@@ -169,16 +145,16 @@
                     </label>
                     <label class="number-field">
                       <span>Minutos</span>
-                      <input type="number" inputmode="decimal" min="0" max="59" step="1" value="0" />
+                      <input type="number" inputmode="decimal" min="0" max="59" step="5" value="0" />
                     </label>
                   </div>
                   <label class="number-field">
                     <span>Gramos de filamento</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="100" />
+                    <input type="number" inputmode="decimal" min="0" step="10" value="100" />
                   </label>
                   <label class="number-field">
                     <span>Insumos (ARS $)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="0" />
+                    <input type="number" inputmode="decimal" min="0" step="100" value="0" />
                   </label>
                 </section>
                 <section class="form-panel" aria-label="Ganancia">
@@ -206,13 +182,13 @@
                 <div class="result-line"><span>Precio material</span><strong>ARS $ 2.500,00</strong></div>
                 <div class="result-line"><span>Precio luz</span><strong>ARS $ 16,80</strong></div>
                 <div class="result-line"><span>Desgaste máquina</span><strong>ARS $ 34,88</strong></div>
-                <div class="result-line"><span>Margen de error</span><strong>ARS $ 127,58</strong></div>
+                <div class="result-line"><span>Margen de error</span><strong>ARS $ 382,75</strong></div>
                 <div class="result-line"><span>Insumos</span><strong>ARS $ 0,00</strong></div>
                 <div class="result-line"><span>Costo luz y material</span><strong>ARS $ 2.516,80</strong></div>
-                <div class="result-line highlight"><span>Costo total (con insumos)</span><strong>ARS $ 2.679,27</strong></div>
+                <div class="result-line highlight"><span>Costo total (con insumos)</span><strong>ARS $ 2.934,44</strong></div>
                 <div class="total-card">
                   <span>Total estimado</span>
-                  <strong>ARS $ 8.037,80</strong>
+                  <strong>ARS $ 8.803,31</strong>
                 </div>
               </aside>
             </div>

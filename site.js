@@ -214,6 +214,19 @@
     "profitMultiplier",
   ];
   const moneyFields = ["filamentKg", "kwh", "spareParts", "supplies"];
+  const fieldSteps = {
+    filamentKg: { ARS: "100", foreign: "0.01" },
+    kwh: { ARS: "10", foreign: "0.01" },
+    watts: "10",
+    machineHours: "100",
+    spareParts: { ARS: "100", foreign: "0.01" },
+    errorMargin: "1",
+    printHours: "1",
+    printMinutes: "5",
+    grams: "10",
+    supplies: { ARS: "100", foreign: "0.01" },
+    profitMultiplier: "0.1",
+  };
   const moneyLabelByField = localeConfig.calculator.moneyLabels;
 
   const baseForm = {
@@ -222,7 +235,7 @@
     watts: 120,
     machineHours: 4300,
     spareParts: 150000,
-    errorMargin: 5,
+    errorMargin: 15,
     printHours: 1,
     printMinutes: 0,
     grams: 100,
@@ -433,8 +446,13 @@
         input.value = moneyFields.includes(field)
           ? convertMoneyFromARS(form[field], currency)
           : form[field];
+        const step = fieldSteps[field];
         input.step =
-          moneyFields.includes(field) && currency !== "ARS" ? "0.01" : input.step;
+          typeof step === "string"
+            ? step
+            : currency === "ARS"
+              ? step.ARS
+              : step.foreign;
       });
     }
 
@@ -592,7 +610,9 @@
     const parsed = Number(value);
     if (!Number.isFinite(parsed)) return "";
     const converted = parsed / currencyData[targetCurrency].rate;
-    return targetCurrency === "ARS" ? parsed : Number(converted.toFixed(4));
+    return targetCurrency === "ARS"
+      ? Math.round(converted)
+      : Number(converted.toFixed(2));
   }
 
   function convertMoneyToARS(value, sourceCurrency) {

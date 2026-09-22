@@ -99,27 +99,8 @@
       <main id="contenido">
         <section class="calculator-section section-block calculator-first">
           <div class="container">
-            <div class="calculator-hero-copy">
-              <p class="eyebrow">Онлайн-калькулятор</p>
-              <h1>Калькулятор стоимости 3D-печати</h1>
-              <p class="lead">
-                Оцените базовую стоимость 3D-печатной детали с учетом филамента, времени, электроэнергии, износа оборудования, расходников, запаса на ошибки и прибыли.
-              </p>
-              <ul class="calculator-meta" aria-label="Что рассчитывает инструмент">
-                <li>Материал по весу филамента</li>
-                <li>Электроэнергия по мощности и времени</li>
-                <li>Износ по стоимости запчастей</li>
-                <li>Запас на ошибки и прибыль</li>
-              </ul>
-            </div>
             <div class="calculator-intro">
-              <div>
-                <p class="eyebrow">Ориентировочная оценка</p>
-                <h2>Рассчитайте материал, время, электричество, износ и расходники</h2>
-                <p>
-                  Используйте результат как ориентир. Итоговая цена заказа подтверждается после проверки файла, фото, размеров, материала, отделки и назначения детали.
-                </p>
-              </div>
+              <h1>Калькулятор стоимости 3D-печати</h1>
               <div class="currency-switch" aria-label="Сменить валюту">
                 <button class="active" type="button">ARS $</button>
                 <button class="" type="button">USD US$</button>
@@ -132,27 +113,27 @@
                   <h3>Постоянные расходы</h3>
                   <label class="number-field">
                     <span>Цена за кг (ARS $)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="25000" />
+                    <input type="number" inputmode="decimal" min="0" step="100" value="25000" />
                   </label>
                   <label class="number-field">
                     <span>Цена за кВт·ч (ARS $)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="140" />
+                    <input type="number" inputmode="decimal" min="0" step="10" value="140" />
                   </label>
                   <label class="number-field">
                     <span>Фактическая мощность (Вт)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="120" />
+                    <input type="number" inputmode="decimal" min="0" step="10" value="120" />
                   </label>
                   <label class="number-field">
                     <span>Ресурс оборудования (часы)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="4300" />
+                    <input type="number" inputmode="decimal" min="0" step="100" value="4300" />
                   </label>
                   <label class="number-field">
                     <span>Стоимость запчастей (ARS $)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="150000" />
+                    <input type="number" inputmode="decimal" min="0" step="100" value="150000" />
                   </label>
                   <label class="number-field">
                     <span>Запас на ошибки (%)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="5" />
+                    <input type="number" inputmode="decimal" min="0" step="1" value="15" />
                   </label>
                 </section>
                 <section class="form-panel" aria-label="Деталь">
@@ -164,16 +145,16 @@
                     </label>
                     <label class="number-field">
                       <span>Минуты</span>
-                      <input type="number" inputmode="decimal" min="0" max="59" step="1" value="0" />
+                      <input type="number" inputmode="decimal" min="0" max="59" step="5" value="0" />
                     </label>
                   </div>
                   <label class="number-field">
                     <span>Граммы филамента</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="100" />
+                    <input type="number" inputmode="decimal" min="0" step="10" value="100" />
                   </label>
                   <label class="number-field">
                     <span>Расходники (ARS $)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="0" />
+                    <input type="number" inputmode="decimal" min="0" step="100" value="0" />
                   </label>
                 </section>
                 <section class="form-panel" aria-label="Прибыль">
@@ -200,13 +181,13 @@
                 <div class="result-line"><span>Стоимость материала</span><strong>ARS $ 2.500,00</strong></div>
                 <div class="result-line"><span>Стоимость электроэнергии</span><strong>ARS $ 16,80</strong></div>
                 <div class="result-line"><span>Износ оборудования</span><strong>ARS $ 34,88</strong></div>
-                <div class="result-line"><span>Запас на ошибки</span><strong>ARS $ 127,58</strong></div>
+                <div class="result-line"><span>Запас на ошибки</span><strong>ARS $ 382,75</strong></div>
                 <div class="result-line"><span>Расходники</span><strong>ARS $ 0,00</strong></div>
                 <div class="result-line"><span>Электричество и материал</span><strong>ARS $ 2.516,80</strong></div>
-                <div class="result-line highlight"><span>Общие затраты (с расходниками)</span><strong>ARS $ 2.679,27</strong></div>
+                <div class="result-line highlight"><span>Общие затраты (с расходниками)</span><strong>ARS $ 2.934,44</strong></div>
                 <div class="total-card">
                   <span>Расчетная сумма</span>
-                  <strong>ARS $ 8.037,80</strong>
+                  <strong>ARS $ 8.803,31</strong>
                 </div>
               </aside>
             </div>

@@ -99,27 +99,8 @@
       <main id="contenido">
         <section class="calculator-section section-block calculator-first">
           <div class="container">
-            <div class="calculator-hero-copy">
-              <p class="eyebrow">Calculadora online</p>
-              <h1>Calculadora de custos de impressão 3D</h1>
-              <p class="lead">
-                Estime o preço-base de uma peça impressa em 3D considerando filamento, tempo, energia, desgaste da máquina, insumos, margem de erro e lucro. É uma referência rápida para orçamentos.
-              </p>
-              <ul class="calculator-meta" aria-label="Dados calculados pela ferramenta">
-                <li>Material por gramas de filamento</li>
-                <li>Energia por consumo e tempo</li>
-                <li>Desgaste pelo custo de reposição</li>
-                <li>Margem de erro e lucro</li>
-              </ul>
-            </div>
             <div class="calculator-intro">
-              <div>
-                <p class="eyebrow">Estimativa orientativa</p>
-                <h2>Calcule material, tempo, energia, desgaste e insumos</h2>
-                <p>
-                  Use como referência. Para um pedido real, o orçamento final é confirmado após revisar arquivo, foto, medidas, material, acabamento e uso da peça.
-                </p>
-              </div>
+              <h1>Calculadora de custos de impressão 3D</h1>
               <div class="currency-switch" aria-label="Mudar moeda">
                 <button class="active" type="button">ARS $</button>
                 <button class="" type="button">USD US$</button>
@@ -132,27 +113,27 @@
                   <h3>Custos fixos</h3>
                   <label class="number-field">
                     <span>Preço por kg (ARS $)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="25000" />
+                    <input type="number" inputmode="decimal" min="0" step="100" value="25000" />
                   </label>
                   <label class="number-field">
                     <span>Preço por kWh (ARS $)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="140" />
+                    <input type="number" inputmode="decimal" min="0" step="10" value="140" />
                   </label>
                   <label class="number-field">
                     <span>Consumo real por hora (W)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="120" />
+                    <input type="number" inputmode="decimal" min="0" step="10" value="120" />
                   </label>
                   <label class="number-field">
                     <span>Vida útil da máquina (horas)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="4300" />
+                    <input type="number" inputmode="decimal" min="0" step="100" value="4300" />
                   </label>
                   <label class="number-field">
                     <span>Custo de reposição (ARS $)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="150000" />
+                    <input type="number" inputmode="decimal" min="0" step="100" value="150000" />
                   </label>
                   <label class="number-field">
                     <span>Margem de erro (%)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="5" />
+                    <input type="number" inputmode="decimal" min="0" step="1" value="15" />
                   </label>
                 </section>
                 <section class="form-panel" aria-label="Peça">
@@ -164,16 +145,16 @@
                     </label>
                     <label class="number-field">
                       <span>Minutos</span>
-                      <input type="number" inputmode="decimal" min="0" max="59" step="1" value="0" />
+                      <input type="number" inputmode="decimal" min="0" max="59" step="5" value="0" />
                     </label>
                   </div>
                   <label class="number-field">
                     <span>Gramas de filamento</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="100" />
+                    <input type="number" inputmode="decimal" min="0" step="10" value="100" />
                   </label>
                   <label class="number-field">
                     <span>Insumos (ARS $)</span>
-                    <input type="number" inputmode="decimal" min="0" step="1" value="0" />
+                    <input type="number" inputmode="decimal" min="0" step="100" value="0" />
                   </label>
                 </section>
                 <section class="form-panel" aria-label="Lucro">
@@ -200,13 +181,13 @@
                 <div class="result-line"><span>Custo do material</span><strong>ARS $ 2.500,00</strong></div>
                 <div class="result-line"><span>Custo de energia</span><strong>ARS $ 16,80</strong></div>
                 <div class="result-line"><span>Desgaste da máquina</span><strong>ARS $ 34,88</strong></div>
-                <div class="result-line"><span>Margem de erro</span><strong>ARS $ 127,58</strong></div>
+                <div class="result-line"><span>Margem de erro</span><strong>ARS $ 382,75</strong></div>
                 <div class="result-line"><span>Insumos</span><strong>ARS $ 0,00</strong></div>
                 <div class="result-line"><span>Energia e material</span><strong>ARS $ 2.516,80</strong></div>
-                <div class="result-line highlight"><span>Custo total (com insumos)</span><strong>ARS $ 2.679,27</strong></div>
+                <div class="result-line highlight"><span>Custo total (com insumos)</span><strong>ARS $ 2.934,44</strong></div>
                 <div class="total-card">
                   <span>Total estimado</span>
-                  <strong>ARS $ 8.037,80</strong>
+                  <strong>ARS $ 8.803,31</strong>
                 </div>
               </aside>
             </div>

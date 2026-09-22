@@ -731,35 +731,7 @@ p {
 }
 
 .calculator-first {
-  padding-top: 48px;
-}
-
-.calculator-hero-copy {
-  max-width: 860px;
-  margin-bottom: 28px;
-}
-
-.calculator-hero-copy .lead {
-  max-width: 780px;
-}
-
-.calculator-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 0;
-  margin: 22px 0 0;
-  list-style: none;
-}
-
-.calculator-meta li {
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  border-radius: 8px;
-  padding: 9px 12px;
-  color: var(--muted);
-  background: rgba(255, 255, 255, 0.045);
-  font-size: 0.9rem;
-  line-height: 1.45;
+  padding-top: 32px;
 }
 
 .calculator-seo-copy {
@@ -795,18 +767,15 @@ p {
 .calculator-intro {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
+  align-items: center;
   gap: 24px;
-  margin-bottom: 28px;
+  margin-bottom: 20px;
 }
 
-.calculator-intro h2 {
+.calculator-intro h1 {
   max-width: 760px;
-}
-
-.calculator-intro p:last-child {
-  max-width: 720px;
   margin-bottom: 0;
+  font-size: clamp(2rem, 5vw, 3.35rem);
 }
 
 .currency-switch {
@@ -1236,7 +1205,7 @@ p {
   }
 
   .calculator-first {
-    padding-top: 34px;
+    padding: 20px 0 36px;
   }
 
   .features-grid,
@@ -1252,7 +1221,63 @@ p {
 
   .field-row,
   .currency-switch {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .currency-switch {
+    width: 100%;
+    max-width: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .currency-switch button {
+    min-height: 40px;
+    padding-inline: 6px;
+    font-size: 0.82rem;
+  }
+
+  .calculator-intro {
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .calculator-intro h1 {
+    font-size: clamp(1.8rem, 8vw, 2.45rem);
+  }
+
+  .calculator-forms {
+    gap: 12px;
+  }
+
+  .form-panel,
+  .result-panel {
+    padding: 16px;
+  }
+
+  .form-panel h3,
+  .result-heading {
+    margin-bottom: 13px;
+    padding-bottom: 9px;
+  }
+
+  .number-field {
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .number-field input {
+    min-height: 42px;
+    padding: 9px 11px;
+  }
+
+  .result-line {
+    padding: 10px 0;
+  }
+
+  .total-card {
+    margin-top: 14px;
+    padding: 15px;
   }
 
   .process-step {
@@ -1313,6 +1338,33 @@ p {
     font-size: 1rem;
   }
 
+  .calculator-first {
+    padding-top: 14px;
+  }
+
+  .calculator-intro h1 {
+    font-size: clamp(1.65rem, 8.5vw, 2.05rem);
+  }
+
+  .form-panel,
+  .result-panel {
+    padding: 14px;
+  }
+
+  .form-panel > .number-field {
+    grid-template-columns: minmax(0, 1fr) minmax(96px, 38%);
+    align-items: center;
+    gap: 10px;
+  }
+
+  .form-panel > .number-field input {
+    text-align: right;
+  }
+
+  .field-row .number-field {
+    margin-bottom: 0;
+  }
+
   .hero-actions,
   .contact-actions,
   .cta-actions {
@@ -1331,13 +1383,14 @@ p {
   }
 
   .result-line {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 4px;
+    align-items: baseline;
+    flex-direction: row;
+    gap: 10px;
+    font-size: 0.88rem;
   }
 
   .result-line strong {
-    white-space: normal;
+    white-space: nowrap;
   }
 
   .whatsapp-float {
