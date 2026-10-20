@@ -2,8 +2,7 @@
   "use strict";
 
   const WEB3FORMS_ACCESS_KEY = "9cd30c6e-e2b0-4636-9478-f7c610752891";
-  const SHOP_URL = "https://ezeen3d.mitiendanube.com/";
-  const SHOP_PRODUCTS_URL = "https://ezeen3d.mitiendanube.com/productos/";
+  const WHATSAPP_NUMBER = "5491176445565";
 
   const localeConfigs = {
     es: {
@@ -22,11 +21,12 @@
       },
       nav: ["Inicio", "Impresión 3D a pedido", "Repuestos", "Personalizados", "Tienda", "Contacto"],
       policy: "Políticas de impresión 3D",
-      shopKeywords: ["tienda"],
-      readyKeywords: ["productos listos para comprar"],
-      openShop: "Abrir tienda online",
       calculator: {
         reset: "restaurar valores base",
+        resultAnnouncement: "Resultado estimado:",
+        restored: "Se restauraron los valores de ejemplo.",
+        invalidNumber: "Ingresá un número igual o mayor que 0.",
+        invalidMinutes: "Ingresá minutos entre 0 y 59.",
         moneyLabels: {
           filamentKg: "Precio KG",
           kwh: "Precio kWh",
@@ -38,8 +38,28 @@
         unavailable: "El formulario no está configurado. Escribinos por WhatsApp y te respondemos ahí.",
         sending: "Enviando consulta...",
         success: "Consulta enviada. Te respondemos apenas podamos.",
-        error: "No pudimos enviar el formulario. Probá por WhatsApp o Instagram.",
+        error: "No pudimos enviar el email. Tu consulta sigue en el formulario: podés reintentar o continuar por WhatsApp.",
         subject: "Nueva consulta desde Eze en 3D",
+        prepared: "Tu consulta está preparada. Revisá el mensaje en WhatsApp y tocá enviar. Después podés adjuntar tu archivo o tus fotos en ese chat.",
+        continue: "Continuar en WhatsApp",
+        emailRequired: "Para recibir la respuesta por email, completá tu correo.",
+        messageRequired: "Contanos qué necesitás imprimir; el mensaje no puede quedar vacío.",
+        labels: ["Nombre", "Proyecto", "Cantidad", "Medidas, material o fecha", "Consulta"],
+        greeting: "Hola Eze, quisiera pedir un presupuesto de impresión 3D.",
+        attachment: "Voy a adjuntar el archivo STL, 3MF u OBJ, o fotos con medidas, en este chat.",
+      },
+      whatsapp: {
+        label: "Pedir presupuesto por WhatsApp (abre una pestaña nueva)",
+        title: "¿Tenés un archivo o una idea? Hablemos por WhatsApp",
+        messages: {
+          home: "Hola Eze, quiero pedir presupuesto para una impresión 3D. Puedo enviar un archivo STL, 3MF u OBJ, o una foto con medidas.",
+          onDemand: "Hola Eze, quiero cotizar una impresión 3D a pedido. Te comparto el archivo o los detalles de la pieza por este chat.",
+          spares: "Hola Eze, necesito un repuesto impreso en 3D. Te voy a compartir fotos, medidas y el uso de la pieza.",
+          custom: "Hola Eze, quiero consultar por un producto personalizado. Te cuento mi idea, cantidad y fecha aproximada.",
+          shop: "Hola Eze, tengo una consulta sobre un producto de la tienda.",
+          contact: "Hola Eze, quiero pedir un presupuesto. Te cuento qué necesito imprimir y puedo adjuntar archivos o fotos en este chat.",
+          policies: "Hola Eze, tengo una consulta sobre las condiciones de un pedido de impresión 3D.",
+        },
       },
     },
     en: {
@@ -58,11 +78,12 @@
       },
       nav: ["Home", "On-demand 3D printing", "Spare parts", "Custom products", "Shop", "Contact"],
       policy: "3D printing policies",
-      shopKeywords: ["shop"],
-      readyKeywords: ["ready-to-buy products"],
-      openShop: "Open online shop",
       calculator: {
         reset: "restore default values",
+        resultAnnouncement: "Estimated result:",
+        restored: "Example values restored.",
+        invalidNumber: "Enter a number greater than or equal to 0.",
+        invalidMinutes: "Enter minutes between 0 and 59.",
         moneyLabels: {
           filamentKg: "Price per kg",
           kwh: "Price per kWh",
@@ -74,8 +95,28 @@
         unavailable: "The form is not configured. Message us on WhatsApp and we will reply there.",
         sending: "Sending inquiry...",
         success: "Inquiry sent. We will reply as soon as possible.",
-        error: "We could not send the form. Please try WhatsApp or Instagram.",
+        error: "We could not send the email. Your inquiry is still in the form: try again or continue in WhatsApp.",
         subject: "New inquiry from Eze en 3D",
+        prepared: "Your inquiry is ready. Review the message in WhatsApp and tap send. Then attach your file or photos in that chat.",
+        continue: "Continue in WhatsApp",
+        emailRequired: "Enter your email address to receive a reply by email.",
+        messageRequired: "Tell us what you need to print; the message cannot be empty.",
+        labels: ["Name", "Project", "Quantity", "Dimensions, material or date", "Inquiry"],
+        greeting: "Hi Eze, I would like a quote for a 3D print.",
+        attachment: "I will attach the STL, 3MF or OBJ file, or photos with measurements, in this chat.",
+      },
+      whatsapp: {
+        label: "Request a quote on WhatsApp (opens a new tab)",
+        title: "Have a file or an idea? Chat with us on WhatsApp",
+        messages: {
+          home: "Hi Eze, I would like a 3D printing quote. I can send an STL, 3MF or OBJ file, or a photo with measurements.",
+          onDemand: "Hi Eze, I would like an on-demand 3D printing quote. I will share the file or part details in this chat.",
+          spares: "Hi Eze, I need a 3D-printed spare part. I will share photos, measurements and how the part is used.",
+          custom: "Hi Eze, I would like a custom product. I will share my idea, quantity and approximate deadline.",
+          shop: "Hi Eze, I have a question about a product in your shop.",
+          contact: "Hi Eze, I would like a quote. I will explain what I need to print and can attach files or photos in this chat.",
+          policies: "Hi Eze, I have a question about your 3D printing order policies.",
+        },
       },
     },
     pt: {
@@ -94,11 +135,12 @@
       },
       nav: ["Início", "Impressão 3D sob demanda", "Peças de reposição", "Personalizados", "Loja", "Contato"],
       policy: "Políticas de impressão 3D",
-      shopKeywords: ["loja"],
-      readyKeywords: ["produtos prontos"],
-      openShop: "Abrir loja online",
       calculator: {
         reset: "restaurar valores padrão",
+        resultAnnouncement: "Resultado estimado:",
+        restored: "Os valores de exemplo foram restaurados.",
+        invalidNumber: "Digite um número maior ou igual a 0.",
+        invalidMinutes: "Digite os minutos entre 0 e 59.",
         moneyLabels: {
           filamentKg: "Preço por kg",
           kwh: "Preço por kWh",
@@ -110,8 +152,28 @@
         unavailable: "O formulário não está configurado. Fale pelo WhatsApp e responderemos por lá.",
         sending: "Enviando consulta...",
         success: "Consulta enviada. Responderemos assim que possível.",
-        error: "Não foi possível enviar o formulário. Tente pelo WhatsApp ou Instagram.",
+        error: "Não foi possível enviar o email. Sua consulta continua no formulário: tente novamente ou continue no WhatsApp.",
         subject: "Nova consulta pelo site Eze en 3D",
+        prepared: "Sua consulta está pronta. Revise a mensagem no WhatsApp e toque em enviar. Depois, anexe seu arquivo ou fotos nessa conversa.",
+        continue: "Continuar no WhatsApp",
+        emailRequired: "Preencha seu email para receber a resposta por email.",
+        messageRequired: "Conte o que precisa imprimir; a mensagem não pode ficar vazia.",
+        labels: ["Nome", "Projeto", "Quantidade", "Medidas, material ou data", "Consulta"],
+        greeting: "Olá Eze, gostaria de pedir um orçamento de impressão 3D.",
+        attachment: "Vou anexar o arquivo STL, 3MF ou OBJ, ou fotos com medidas, nesta conversa.",
+      },
+      whatsapp: {
+        label: "Pedir orçamento pelo WhatsApp (abre uma nova aba)",
+        title: "Tem um arquivo ou uma ideia? Fale conosco pelo WhatsApp",
+        messages: {
+          home: "Olá Eze, gostaria de um orçamento de impressão 3D. Posso enviar um arquivo STL, 3MF ou OBJ, ou uma foto com medidas.",
+          onDemand: "Olá Eze, gostaria de um orçamento de impressão 3D sob demanda. Vou compartilhar o arquivo ou os detalhes da peça nesta conversa.",
+          spares: "Olá Eze, preciso de uma peça de reposição impressa em 3D. Vou compartilhar fotos, medidas e o uso da peça.",
+          custom: "Olá Eze, gostaria de um produto personalizado. Vou contar minha ideia, quantidade e prazo aproximado.",
+          shop: "Olá Eze, tenho uma dúvida sobre um produto da loja.",
+          contact: "Olá Eze, gostaria de pedir um orçamento. Vou contar o que preciso imprimir e posso anexar arquivos ou fotos nesta conversa.",
+          policies: "Olá Eze, tenho uma dúvida sobre as condições de um pedido de impressão 3D.",
+        },
       },
     },
     ru: {
@@ -130,11 +192,12 @@
       },
       nav: ["Главная", "3D-печать на заказ", "Запчасти", "Индивидуальные изделия", "Магазин", "Контакты"],
       policy: "Правила 3D-печати",
-      shopKeywords: ["магазин"],
-      readyKeywords: ["готовые товары"],
-      openShop: "Открыть интернет-магазин",
       calculator: {
         reset: "восстановить значения",
+        resultAnnouncement: "Расчётная сумма:",
+        restored: "Примерные значения восстановлены.",
+        invalidNumber: "Введите число больше или равное 0.",
+        invalidMinutes: "Введите минуты от 0 до 59.",
         moneyLabels: {
           filamentKg: "Цена за кг",
           kwh: "Цена за кВт·ч",
@@ -146,14 +209,37 @@
         unavailable: "Форма не настроена. Напишите нам в WhatsApp, и мы ответим там.",
         sending: "Отправка запроса...",
         success: "Запрос отправлен. Мы ответим как можно скорее.",
-        error: "Не удалось отправить форму. Напишите нам в WhatsApp или Instagram.",
+        error: "Не удалось отправить email. Ваш запрос сохранен в форме: попробуйте снова или продолжите в WhatsApp.",
         subject: "Новый запрос с сайта Eze en 3D",
+        prepared: "Ваш запрос готов. Проверьте сообщение в WhatsApp и нажмите «Отправить». Затем прикрепите файл или фотографии в этом чате.",
+        continue: "Продолжить в WhatsApp",
+        emailRequired: "Укажите электронную почту, чтобы получить ответ по email.",
+        messageRequired: "Расскажите, что нужно напечатать; сообщение не может быть пустым.",
+        labels: ["Имя", "Проект", "Количество", "Размеры, материал или дата", "Запрос"],
+        greeting: "Здравствуйте, Эзе! Я хочу узнать стоимость 3D-печати.",
+        attachment: "Я прикреплю файл STL, 3MF или OBJ либо фотографии с размерами в этом чате.",
+      },
+      whatsapp: {
+        label: "Запросить расчет в WhatsApp (откроется новая вкладка)",
+        title: "Есть файл или идея? Напишите нам в WhatsApp",
+        messages: {
+          home: "Здравствуйте, Эзе! Я хочу узнать стоимость 3D-печати. Могу прислать файл STL, 3MF или OBJ либо фото с размерами.",
+          onDemand: "Здравствуйте, Эзе! Мне нужен расчет 3D-печати на заказ. Я пришлю файл или описание детали в этом чате.",
+          spares: "Здравствуйте, Эзе! Мне нужна запчасть, напечатанная на 3D-принтере. Я пришлю фото, размеры и описание назначения детали.",
+          custom: "Здравствуйте, Эзе! Хочу заказать индивидуальное изделие. Я расскажу об идее, количестве и желаемом сроке.",
+          shop: "Здравствуйте, Эзе! У меня вопрос о товаре из вашего магазина.",
+          contact: "Здравствуйте, Эзе! Хочу узнать стоимость печати. Расскажу о проекте и прикреплю файлы или фото в этом чате.",
+          policies: "Здравствуйте, Эзе! У меня вопрос об условиях заказа 3D-печати.",
+        },
       },
     },
   };
 
   const siteLocale = getSiteLocale();
   const localeConfig = localeConfigs[siteLocale];
+  const analyticsHosts = new Set(["ezeen3d.com.ar", "www.ezeen3d.com.ar"]);
+  const sentClarityTags = new Set();
+  let trackingInitialized = false;
 
   const primaryNavItems = [
     [localeConfig.nav[0], localeConfig.routes.home],
@@ -164,6 +250,7 @@
     [localeConfig.nav[5], localeConfig.routes.contact],
   ];
 
+  // Banco Nación, billetes / compra, 20-10-2026. Fuente: https://www.bna.com.ar/Personas/
   const currencyData = {
     ARS: {
       label: "ARS $",
@@ -179,22 +266,22 @@
     USD: {
       label: "USD US$",
       locale: "en-US",
-      rate: 1200,
+      rate: 1495,
       defaults: {
-        filamentKg: 20.83,
-        kwh: 0.12,
-        spareParts: 125,
+        filamentKg: 16.72,
+        kwh: 0.09,
+        spareParts: 100.33,
         supplies: 0,
       },
     },
     EUR: {
       label: "EUR €",
       locale: "de-DE",
-      rate: 1300,
+      rate: 1680,
       defaults: {
-        filamentKg: 19.23,
-        kwh: 0.11,
-        spareParts: 115.38,
+        filamentKg: 14.88,
+        kwh: 0.08,
+        spareParts: 89.29,
         supplies: 0,
       },
     },
@@ -251,11 +338,11 @@
   document.addEventListener("DOMContentLoaded", () => {
     initMobileMenu();
     initPolicyLink();
+    initWhatsappLink();
     initTracking();
-    initShopLinks();
     initCalculator();
     initContactForm();
-  });
+  }, { once: true });
 
   function initMobileMenu() {
     const button = document.querySelector(".menu-button");
@@ -277,8 +364,9 @@
         link.textContent = label;
         if (normalizePath(window.location.pathname) === normalizePath(href)) {
           link.classList.add("active");
+          link.setAttribute("aria-current", "page");
         }
-        link.addEventListener("click", () => setMenuOpen(false));
+        link.addEventListener("click", () => setMenuOpen(false, "navigation"));
         menu.append(link);
       }
 
@@ -287,7 +375,7 @@
 
     button.addEventListener("click", (event) => {
       event.stopPropagation();
-      setMenuOpen(button.getAttribute("aria-expanded") !== "true");
+      setMenuOpen(button.getAttribute("aria-expanded") !== "true", "button");
     });
 
     document.addEventListener("click", (event) => {
@@ -295,16 +383,57 @@
         button.getAttribute("aria-expanded") === "true" &&
         !header.contains(event.target)
       ) {
-        setMenuOpen(false);
+        setMenuOpen(false, "outside_click");
       }
     });
 
-    function setMenuOpen(open) {
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || button.getAttribute("aria-expanded") !== "true") return;
+      setMenuOpen(false, "escape");
+      button.focus();
+    });
+
+    document.addEventListener("focusin", (event) => {
+      if (button.getAttribute("aria-expanded") === "true" && !header.contains(event.target)) {
+        setMenuOpen(false, "focus_out");
+      }
+    });
+
+    window.matchMedia("(min-width: 981px)").addEventListener("change", (event) => {
+      if (event.matches) setMenuOpen(false, "viewport_change");
+    });
+
+    function setMenuOpen(open, reason) {
+      const wasOpen = button.getAttribute("aria-expanded") === "true";
       button.setAttribute("aria-expanded", String(open));
       button.setAttribute("aria-label", open ? localeConfig.closeMenu : localeConfig.openMenu);
       button.innerHTML = open ? closeIcon : menuIcon;
       menu.hidden = !open;
+      if (open === wasOpen) return;
+      trackConversion(open ? "mobile_menu_open" : "mobile_menu_close", open
+        ? { mobile_menu_used: "true" }
+        : { mobile_menu_close_reason: reason });
     }
+  }
+
+  function initWhatsappLink() {
+    const link = document.querySelector(".whatsapp-float");
+    if (!link) return;
+    const page = document.body.dataset.page || "home";
+    // The calculator is a resource for printer owners, not a quote funnel.
+    if (page === "calculator") {
+      link.remove();
+      return;
+    }
+    const content = localeConfig.whatsapp;
+    link.href = whatsappUrl(content.messages[page] || content.messages.home);
+    link.setAttribute("aria-label", content.label);
+    link.title = content.title;
+    link.dataset.analyticsAction = "whatsapp";
+    link.dataset.analyticsLocation = "floating_button";
+    link.dataset.analyticsService = page;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
   }
 
   function initPolicyLink() {
@@ -321,58 +450,168 @@
   }
 
   function initTracking() {
-    document.querySelectorAll('a[href*="wa.me"]').forEach((link) => {
-      link.addEventListener("click", () => {
-        trackConversion("whatsapp_click", {
-          location: getLinkLocation(link),
+    if (!analyticsEnabled() || trackingInitialized) return;
+    trackingInitialized = true;
+    initSessionContext();
+    document.addEventListener("click", (event) => {
+      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (!link || event.defaultPrevented || link.classList.contains("quote-fallback")) return;
+      let destination;
+      try {
+        destination = new URL(link.href, window.location.origin);
+      } catch (error) {
+        return;
+      }
+      const hostname = destination.hostname;
+      const location = link.dataset.analyticsLocation || getLinkLocation(link);
+      if (hostname === "wa.me") {
+        trackWhatsappHandoff(link);
+        return;
+      }
+      if (hostname === "www.instagram.com" || hostname === "instagram.com") {
+        trackConversion("instagram_click", { location });
+        return;
+      }
+      if (hostname === "ezeen3d.mitiendanube.com") {
+        const tags = {
+          store_location: location,
+          cta_text: link.dataset.analyticsLabel || "store",
+          service_interest: "tienda",
+          conversion_type: "store_visit",
+          outcome: "handoff",
+        };
+        trackConversion("store_click", tags);
+        // Retain both historical event names; neither represents a completed purchase.
+        trackConversion("online_shop_click", { location });
+        trackConversion("conversion_store_visit", { conversion_type: "store_visit" });
+        return;
+      }
+      if (link.dataset.analyticsAction === "reviews") {
+        trackConversion("google_reviews_click", { location });
+        return;
+      }
+      if (destination.origin !== window.location.origin) return;
+      const context = getNavigationContext(destination);
+      if (link.dataset.analyticsAction === "service") {
+        trackConversion("service_click", {
+          cta_location: location,
+          service_card: link.dataset.analyticsTarget || context?.target,
+          service_interest: link.dataset.analyticsService || context?.service,
         });
+        return;
+      }
+      if (!context && link.dataset.analyticsAction !== "navigation") return;
+      trackConversion("navigation_click", {
+        navigation_location: location,
+        navigation_target: link.dataset.analyticsTarget || context?.target,
+        service_interest: link.dataset.analyticsService || context?.service,
       });
     });
-
-    document
-      .querySelectorAll('a[href*="instagram.com"]')
-      .forEach((link) => {
-        link.addEventListener("click", () => {
-          trackConversion("instagram_click", {
-            location: getLinkLocation(link),
-          });
-        });
-      });
+    initFaqTracking();
+    initSectionVisibility();
+    initScrollMilestones();
   }
 
-  function initShopLinks() {
-    const shopButtons = [...document.querySelectorAll("a")].filter((link) =>
-      localeConfig.shopKeywords.some((keyword) =>
-        link.textContent.toLocaleLowerCase().includes(keyword)
-      )
-    );
-    const productButtons = [...document.querySelectorAll("a")].filter((link) =>
-      localeConfig.readyKeywords.some((keyword) =>
-        link.textContent.toLocaleLowerCase().includes(keyword)
-      )
-    );
+  function trackWhatsappHandoff(link) {
+    trackConversion("whatsapp_click", {
+      cta_location: link?.dataset.analyticsLocation || (link ? getLinkLocation(link) : "contact_form"),
+      cta_text: link?.dataset.analyticsLabel || "whatsapp",
+      service_interest: link?.dataset.analyticsService || document.body.dataset.page || "general",
+      conversion_type: "whatsapp",
+      outcome: "handoff_attempt",
+    });
+    trackConversion("conversion_whatsapp", { conversion_type: "whatsapp", outcome: "handoff_attempt" });
+  }
 
-    [...shopButtons, ...productButtons].forEach((link) => {
-      link.addEventListener("click", () => {
-        trackConversion("online_shop_click", {
-          location: getLinkLocation(link),
+  function getNavigationContext(destination) {
+    const anchors = { "#preguntas": "faq", "#resenas": "reviews", "#presupuesto": "quote_form", "#contenido": "content" };
+    if (anchors[destination.hash]) return { target: anchors[destination.hash] };
+    if (["/calculadora", "/en/3d-printing-cost-calculator", "/pt/calculadora-de-custos-de-impressao-3d", "/ru/kalkulyator-stoimosti-3d-pechati"].includes(normalizePath(destination.pathname))) {
+      return { target: "calculadora" };
+    }
+    const targets = { home: "home", onDemand: "impresion_3d", spares: "repuestos", custom: "personalizados", shop: "tienda", contact: "contacto", policies: "politicas" };
+    for (const config of Object.values(localeConfigs)) {
+      for (const [key, route] of Object.entries(config.routes)) {
+        if (normalizePath(destination.pathname) !== normalizePath(route)) continue;
+        const target = targets[key];
+        return { target, ...(key !== "home" ? { service: target } : {}) };
+      }
+    }
+    return null;
+  }
+
+  function initSessionContext() {
+    let trafficContext = "direct";
+    if (document.referrer) {
+      try {
+        trafficContext = new URL(document.referrer).hostname.replace(/^www\./, "") === window.location.hostname.replace(/^www\./, "") ? "internal" : "external";
+      } catch (error) {
+        trafficContext = "external";
+      }
+    }
+    setClarityTag("page_type", document.body.dataset.page === "home" ? "homepage" : document.body.dataset.page || "page");
+    setClarityTag("page_audience", getPageAudience());
+    setClarityTag("language", siteLocale);
+    setClarityTag("traffic_context", trafficContext);
+  }
+
+  function initFaqTracking() {
+    document.querySelectorAll("details.faq-item").forEach((item, index) => {
+      let wasOpen = item.open;
+      item.addEventListener("toggle", () => {
+        if (item.open === wasOpen) return;
+        wasOpen = item.open;
+        trackConversion(item.open ? "faq_open" : "faq_close", {
+          faq_question: analyticsToken(item.id) || `faq_${index + 1}`,
         });
       });
     });
+  }
 
-    productButtons.forEach((link) => {
-      link.href = SHOP_PRODUCTS_URL;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
+  function initSectionVisibility() {
+    if (!("IntersectionObserver" in window)) return;
+    const sections = new Map();
+    const viewed = new Set();
+    const observer = new window.IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const name = sections.get(entry.target);
+        if (!name || viewed.has(name) || !entry.isIntersecting || entry.intersectionRatio < 0.6) return;
+        viewed.add(name);
+        trackConversion(`section_view_${name}`, { section_reached: name });
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: [0.6], rootMargin: "0px 0px -10% 0px" });
+    document.querySelectorAll("main > section").forEach((section, index) => {
+      const name = (analyticsToken(section.dataset.analyticsSection) || `section_${index + 1}`).toLowerCase().replaceAll("-", "_");
+      const target = section.querySelector(".section-heading, h2") || section;
+      sections.set(target, name);
+      observer.observe(target);
     });
+  }
 
-    document.querySelectorAll('a[href*="wa.me"]').forEach((link) => {
-      if (!localeConfig.shopKeywords.some((keyword) => link.textContent.toLocaleLowerCase().includes(keyword))) return;
-      link.href = SHOP_URL;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.firstChild.textContent = localeConfig.openShop;
-    });
+  function initScrollMilestones() {
+    const reached = new Set();
+    let ticking = false;
+    let hasScrolled = false;
+    function checkDepth() {
+      ticking = false;
+      if (!hasScrolled) return;
+      const height = document.documentElement.scrollHeight;
+      if (height <= 0) return;
+      const depth = Math.min(100, ((window.scrollY + window.innerHeight) / height) * 100);
+      [25, 50, 75, 90].forEach((milestone) => {
+        if (depth < milestone || reached.has(milestone)) return;
+        reached.add(milestone);
+        trackConversion(`scroll_${milestone}`, { scroll_depth: String(milestone) });
+      });
+    }
+    function schedule() {
+      if (ticking || !hasScrolled) return;
+      ticking = true;
+      window.requestAnimationFrame(checkDepth);
+    }
+    window.addEventListener("scroll", () => { hasScrolled = true; schedule(); }, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
   }
 
   function initCalculator() {
@@ -385,6 +624,7 @@
 
     let currency = "ARS";
     let calculations = 0;
+    const feedback = document.querySelector(".calculator-feedback");
     let form = { ...baseForm };
 
     inputs.slice(0, fieldOrder.length).forEach((input, index) => {
@@ -401,10 +641,12 @@
       if (!code) return;
       button.dataset.currency = code;
       button.addEventListener("click", () => {
+        if (!validateForAction()) return;
         currency = code;
-        currencyButtons.forEach((item) =>
-          item.classList.toggle("active", item === button)
-        );
+        currencyButtons.forEach((item) => {
+          item.classList.toggle("active", item === button);
+          item.setAttribute("aria-pressed", String(item === button));
+        });
         updateInputs();
         updateLabels();
         updateResults();
@@ -412,10 +654,14 @@
     });
 
     document.querySelector(".calculate-button")?.addEventListener("click", () => {
+      if (!validateForAction()) return;
       calculations += 1;
       resultsPanel.dataset.calculations = String(calculations);
-      trackConversion("calculator_use", { currency });
-      resultsPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      trackConversion("calculator_use", { currency, interaction_type: "resource_use" });
+      const total = resultsPanel.querySelector(".total-card strong")?.textContent || "";
+      if (feedback) feedback.textContent = `${localeConfig.calculator.resultAnnouncement} ${total}`;
+      resultsPanel.focus({ preventScroll: true });
+      resultsPanel.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
     });
 
     [...document.querySelectorAll(".calculator-section button")]
@@ -426,6 +672,8 @@
         form = { ...baseForm };
         updateInputs();
         updateResults();
+        if (feedback) feedback.textContent = localeConfig.calculator.restored;
+        trackConversion("calculator_reset", { currency, interaction_type: "resource_use" });
       });
 
     updateLabels();
@@ -465,7 +713,40 @@
       });
     }
 
+    function validateForAction() {
+      if (updateResults()) return true;
+      const invalid = invalidInputs()[0];
+      invalid?.focus();
+      invalid?.reportValidity();
+      return false;
+    }
+
+    function invalidInputs() {
+      return inputs.slice(0, fieldOrder.length).filter((input) =>
+        input.validity.badInput || input.validity.rangeUnderflow || input.validity.rangeOverflow,
+      );
+    }
+
     function updateResults() {
+      if (feedback) feedback.textContent = "";
+      const invalid = invalidInputs();
+      inputs.slice(0, fieldOrder.length).forEach((input) => {
+        const hasError = invalid.includes(input);
+        if (hasError) input.setAttribute("aria-invalid", "true");
+        else input.removeAttribute("aria-invalid");
+        const descriptions = (input.getAttribute("aria-describedby") || "").split(/\s+/).filter((id) => id && id !== "calculator-feedback");
+        if (hasError && input === invalid[0]) descriptions.push("calculator-feedback");
+        if (descriptions.length) input.setAttribute("aria-describedby", descriptions.join(" "));
+        else input.removeAttribute("aria-describedby");
+      });
+      if (invalid.length) {
+        document.querySelectorAll("#calculator-results .result-line strong, #calculator-results .total-card strong").forEach((node) => { node.textContent = "—"; });
+        const first = invalid[0];
+        const label = first.closest("label")?.querySelector("span")?.textContent || "";
+        const message = first.dataset.field === "printMinutes" ? localeConfig.calculator.invalidMinutes : localeConfig.calculator.invalidNumber;
+        if (feedback) feedback.textContent = `${label}: ${message}`;
+        return false;
+      }
       const results = calculateResults(form, currency);
       const resultValues = [
         results.materialCost,
@@ -485,12 +766,29 @@
 
       const total = document.querySelector("#calculator-results .total-card strong");
       if (total) total.textContent = formatMoney(results.totalToCharge, currency);
+      return true;
     }
   }
 
   function initContactForm() {
     const form = document.querySelector(".contact-form");
     if (!form) return;
+    const isQuoteForm = form.hasAttribute("data-whatsapp-quote");
+    let formStarted = false;
+    function markFormStarted() {
+      if (formStarted) return;
+      formStarted = true;
+      trackConversion("quote_form_start", { location: "contact_form" });
+    }
+    function trackFormError(reason, channel, field) {
+      const fieldNames = new Set(["name", "project", "quantity", "message", "details", "email"]);
+      trackConversion("quote_form_error", {
+        location: "contact_form",
+        channel,
+        error_reason: reason,
+        ...(fieldNames.has(field) ? { form_field: field } : {}),
+      });
+    }
 
     let status = form.querySelector(".form-status");
     if (!status) {
@@ -500,41 +798,181 @@
       status.setAttribute("aria-live", "polite");
       form.append(status);
     }
+    status.id = status.id || "quote-status";
+    status.tabIndex = -1;
+    status.setAttribute("aria-atomic", "true");
+    // Validation is shared by both channels so optional email cannot block WhatsApp.
+    form.noValidate = true;
+
+    const fallback = form.querySelector(".quote-fallback");
+    if (fallback) {
+      fallback.textContent = localeConfig.contact.continue;
+      fallback.addEventListener("click", (event) => {
+        event.preventDefault();
+        if (!validateFields("whatsapp")) return;
+        // Keep personal details out of DOM attributes and session recordings.
+        const message = buildQuoteMessage(new FormData(form), form, "whatsapp");
+        trackWhatsappHandoff(fallback);
+        window.location.assign(whatsappUrl(message));
+      });
+    }
+    const submitButtons = [...form.querySelectorAll('button[type="submit"]')];
+    submitButtons.forEach((button) => { button.disabled = false; });
+
+    const emailInput = form.querySelector('input[name="email"]');
+    const emailButton = form.querySelector('button[type="submit"][value="email"]');
+    emailInput?.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || event.isComposing || !emailButton || emailButton.disabled) return;
+      event.preventDefault();
+      form.requestSubmit(emailButton);
+    });
+
+    // The fallback builds the latest message at click time, so edits cannot make it stale.
+    form.addEventListener("input", (event) => {
+      markFormStarted();
+      event.target.removeAttribute("aria-invalid");
+      event.target.setCustomValidity?.("");
+      status.textContent = "";
+    });
+
+    form.addEventListener("invalid", (event) => {
+      event.target.setAttribute("aria-invalid", "true");
+    }, true);
+
+    function showStatus(message, focus = false) {
+      status.textContent = message;
+      if (focus) status.focus();
+    }
+
+    function validateFields(channel) {
+      const message = form.querySelector('textarea[name="message"]');
+      if (message) {
+        message.setCustomValidity(message.value.trim() ? "" : localeConfig.contact.messageRequired);
+      }
+      const fields = [...form.querySelectorAll("input, select, textarea")]
+        .filter((field) => !(channel === "whatsapp" && field.name === "email"));
+      const invalidField = fields.find((field) => !field.checkValidity());
+      if (!invalidField) return true;
+      trackFormError("validation", channel, invalidField.name);
+      invalidField.setAttribute("aria-invalid", "true");
+      invalidField.focus();
+      invalidField.reportValidity();
+      return false;
+    }
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const submitButton = form.querySelector('button[type="submit"]');
+      markFormStarted();
+      const submitButton = event.submitter || form.querySelector('button[type="submit"]');
+      const channel = submitButton?.value === "email" || !isQuoteForm ? "email" : "whatsapp";
+      if (!validateFields(channel)) return;
       const formData = new FormData(form);
+      const message = isQuoteForm ? buildQuoteMessage(formData, form, channel) : String(formData.get("message") || "");
 
-      if (!WEB3FORMS_ACCESS_KEY) {
-        status.textContent = localeConfig.contact.unavailable;
+      if (channel === "whatsapp") {
+        const url = whatsappUrl(message);
+        if (fallback) {
+          fallback.hidden = false;
+        }
+        showStatus(localeConfig.contact.prepared);
+        window.open(url, "_blank", "noopener,noreferrer");
+        trackConversion("quote_whatsapp_prepare", {
+          location: "contact_form",
+          project_type: ["file", "spare", "custom", "advice"].includes(formData.get("project")) ? formData.get("project") : "general",
+          channel: "whatsapp",
+          outcome: "prepared",
+        });
+        trackWhatsappHandoff();
         return;
       }
 
-      formData.append("access_key", WEB3FORMS_ACCESS_KEY);
-      formData.append("subject", localeConfig.contact.subject);
+      const email = form.querySelector('input[name="email"]');
+      if (email && !email.value.trim()) {
+        trackFormError("email_required", "email", "email");
+        showStatus(localeConfig.contact.emailRequired);
+        email.setAttribute("aria-invalid", "true");
+        email.setAttribute("aria-describedby", status.id);
+        email.required = true;
+        email.focus();
+        email.reportValidity();
+        email.required = false;
+        return;
+      }
 
-      status.textContent = localeConfig.contact.sending;
-      if (submitButton) submitButton.disabled = true;
+      if (!WEB3FORMS_ACCESS_KEY) {
+        trackFormError("not_configured", "email");
+        if (fallback) fallback.hidden = false;
+        showStatus(localeConfig.contact.unavailable, true);
+        return;
+      }
+
+      const emailData = new FormData();
+      emailData.set("name", String(formData.get("name") || "Website inquiry"));
+      emailData.set("email", String(formData.get("email") || ""));
+      emailData.set("message", message);
+      emailData.set("access_key", WEB3FORMS_ACCESS_KEY);
+      emailData.set("subject", localeConfig.contact.subject);
+
+      showStatus(localeConfig.contact.sending);
+      trackConversion("quote_email_attempt", { location: "contact_form", channel: "email", outcome: "attempt" });
+      form.setAttribute("aria-busy", "true");
+      submitButtons.forEach((button) => { button.disabled = true; });
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 15000);
+      let resultMessage;
+      let errorReason = "network";
 
       try {
         const response = await fetch("https://api.web3forms.com/submit", {
           method: "POST",
-          body: formData,
+          body: emailData,
+          signal: controller.signal,
         });
+        errorReason = "response";
         const data = await response.json();
         if (!response.ok || !data.success) {
+          errorReason = "response";
           throw new Error("No se pudo enviar el formulario");
         }
         form.reset();
-        status.textContent = localeConfig.contact.success;
-        trackConversion("quote_form_submit", { location: "contact_form" });
+        if (fallback) fallback.hidden = true;
+        resultMessage = localeConfig.contact.success;
+        trackConversion("quote_form_submit", { location: "contact_form", channel: "email", outcome: "confirmed" });
       } catch (error) {
-        status.textContent = localeConfig.contact.error;
+        trackFormError(controller.signal.aborted ? "timeout" : errorReason, "email");
+        // Retain every field so a retry or the WhatsApp alternative uses the same inquiry.
+        if (fallback) fallback.hidden = false;
+        resultMessage = localeConfig.contact.error;
       } finally {
-        if (submitButton) submitButton.disabled = false;
+        window.clearTimeout(timeout);
+        form.removeAttribute("aria-busy");
+        submitButtons.forEach((button) => { button.disabled = false; });
+        showStatus(resultMessage, true);
       }
     });
+  }
+
+  function buildQuoteMessage(formData, form, channel) {
+    const content = localeConfig.contact;
+    const project = form.querySelector('select[name="project"]');
+    const values = [
+      formData.get("name"),
+      project?.selectedOptions[0]?.textContent,
+      formData.get("quantity"),
+      formData.get("details"),
+      formData.get("message"),
+    ];
+    const lines = values
+      .map((value, index) => {
+        const text = String(value || "").trim();
+        return text ? `${content.labels[index]}: ${text}` : "";
+      })
+      .filter(Boolean);
+    return [content.greeting, "", ...lines, ...(channel === "whatsapp" ? ["", content.attachment] : [])].join("\n");
+  }
+
+  function whatsappUrl(message) {
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
   }
 
   function calculateResults(form, currency) {
@@ -571,11 +1009,48 @@
     };
   }
 
-  function trackConversion(eventName, params = {}) {
-    window.dataLayer?.push({ event: eventName, ...params });
-    if (typeof window.gtag === "function") {
-      window.gtag("event", eventName, params);
+  function getPageAudience() {
+    return document.body.dataset.page === "calculator" ? "printer_resource" : "commercial";
+  }
+
+  function analyticsEnabled() {
+    return analyticsHosts.has(window.location.hostname);
+  }
+
+  function analyticsToken(value) {
+    return typeof value === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(value) ? value : undefined;
+  }
+
+  function setClarityTag(key, value) {
+    if (!analyticsEnabled() || typeof window.clarity !== "function") return;
+    const token = analyticsToken(value);
+    if (!token) return;
+    const fingerprint = `${key}:${token}`;
+    if (sentClarityTags.has(fingerprint)) return;
+    try {
+      window.clarity("set", key, token);
+      sentClarityTags.add(fingerprint);
+    } catch (error) {
+      // Analytics must never interrupt navigation or a quote request.
     }
+  }
+
+  function trackConversion(eventName, params = {}) {
+    if (!analyticsEnabled() || !/^[a-z][a-z0-9_]{1,79}$/.test(eventName)) return;
+    // No text, contact information, paths, referrers or URL queries enter this API.
+    const allowedKeys = new Set(["page_type", "page_audience", "interaction_type", "language", "location", "cta_location", "cta_text", "service_interest", "conversion_type", "outcome", "store_location", "service_card", "navigation_location", "navigation_target", "mobile_menu_used", "mobile_menu_close_reason", "section_reached", "scroll_depth", "faq_question", "channel", "project_type", "form_field", "error_reason", "currency"]);
+    const context = { page_type: document.body.dataset.page === "home" ? "homepage" : analyticsToken(document.body.dataset.page) || "page", page_audience: getPageAudience(), language: siteLocale };
+    for (const [key, value] of Object.entries(params)) {
+      const token = analyticsToken(value);
+      if (allowedKeys.has(key) && token) context[key] = token;
+    }
+    // Keep existing optional adapters; no GA script or measurement ID is fabricated.
+    try {
+      if (typeof window.gtag === "function") window.gtag("event", eventName, context);
+      else window.dataLayer?.push({ event: eventName, ...context });
+    } catch (error) {}
+    Object.entries(context).forEach(([key, value]) => setClarityTag(key, value));
+    try { if (typeof window.clarity === "function") window.clarity("event", eventName); } catch (error) {}
   }
 
   function normalizePath(pathname) {
@@ -591,9 +1066,11 @@
   }
 
   function getLinkLocation(link) {
+    if (link.closest("#mobile-menu")) return "mobile_menu";
     if (link.closest(".site-header")) return "header";
     if (link.closest(".whatsapp-float")) return "floating_button";
     if (link.closest(".hero-actions")) return "hero";
+    if (link.closest(".contact-form")) return "contact_form";
     if (link.closest(".cta-actions")) return "cta";
     if (link.closest(".contact-actions")) return "contact";
     if (link.closest(".site-footer")) return "footer";

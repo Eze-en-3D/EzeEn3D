@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import {
   BASE_URL,
@@ -13,7 +14,15 @@ import {
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(scriptDirectory, "..");
+const assetVersions = Object.fromEntries(
+  ["styles.css", "site.js"].map((asset) => [
+    asset,
+    createHash("sha256").update(fs.readFileSync(path.join(root, asset))).digest("hex").slice(0, 12),
+  ]),
+);
 const languageOrder = ["es", "en", "pt", "ru"];
+const googleMapsUrl = "https://maps.app.goo.gl/GzjV3HAk98miATyv8";
+const contentUpdated = "2026-10-20";
 const homepageHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const canonicalWhatsappIcon = findLinkedIcon(homepageHtml, "wa.me/");
 const canonicalStoreIcon = findLinkedIcon(homepageHtml, "mitiendanube.com/");
@@ -69,6 +78,7 @@ function localizePage(sourceHtml, pageKey, locale) {
   html = removeGeneratedLanguageSwitcher(html);
   html = setHtmlLanguage(html, localeConfig.lang);
   html = setBodyContext(html, locale, pageKey);
+  html = improveSharedMarkup(html);
   html = setTitle(html, title);
   html = setCanonical(html, canonical);
   html = setMeta(html, "name", "description", description);
@@ -86,6 +96,7 @@ function localizePage(sourceHtml, pageKey, locale) {
   html = replaceStructuredData(html, pageKey, locale);
   html = rewriteInternalLinks(html, locale);
   html = html.split(oldWhatsappUrl).join(whatsappUrl(locale));
+  html = localizeWhatsappMessages(html, textMap);
   html = normalizeLinkedIcons(html);
   html = translateVisibleHtml(html, textMap);
   html = injectLanguageSwitcher(html, pageKey, locale);
@@ -192,9 +203,55 @@ function injectLanguageAlternates(html, pageKey, locale) {
 
 function rewriteInternalLinks(html, locale) {
   for (const page of Object.values(pages)) {
-    html = html.split(`href="${page.routes.es}"`).join(`href="${page.routes[locale]}"`);
+    const linkPrefix = new RegExp(`href="${escapeRegExp(page.routes.es)}(?=["#?])`, "g");
+    html = html.replace(linkPrefix, `href="${page.routes[locale]}`);
   }
   return html;
+}
+
+function improveSharedMarkup(html) {
+  html = html.replace(/<nav\b[^>]*class="nav-links"[^>]*>[\s\S]*?<\/nav>/gi, (nav) =>
+    nav.replace(/<a\b[^>]*>/gi, (tag) => {
+      const classes = tag.match(/\bclass="([^"]*)"/)?.[1].split(/\s+/) || [];
+      const clean = tag.replace(/\saria-current="[^"]*"/gi, "");
+      return classes.includes("active") ? clean.replace(/>$/, ' aria-current="page">') : clean;
+    }),
+  );
+  // Keep preview traffic and automated QA out of the production reports.
+  html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (script) => {
+    if (!script.includes("clarity.ms/tag/")) return script;
+    return `<script>
+    (function (w, d) {
+      if (!["ezeen3d.com.ar", "www.ezeen3d.com.ar"].includes(w.location.hostname)) return;
+      w.clarity = w.clarity || function () { (w.clarity.q = w.clarity.q || []).push(arguments); };
+      var script = d.createElement("script");
+      script.async = true;
+      script.src = "https://www.clarity.ms/tag/y8emsxkuvf";
+      d.head.appendChild(script);
+    })(window, document);
+  </script>`;
+  });
+  // The SVG embeds a 2.3 MB bitmap; the existing 96px PNG is the lighter favicon.
+  html = html.replace(/\s*<link\b[^>]*type="image\/svg\+xml"[^>]*>/gi, "");
+  html = html.replace(/\s*<a\b[^>]*class="skip-link"[^>]*>[\s\S]*?<\/a>/gi, "");
+  html = html.replace(/(<body\b[^>]*>)/i, '$1\n  <a class="skip-link" href="#contenido">Saltar al contenido</a>');
+  html = html.replace(/<main\b[^>]*>/i, (tag) =>
+    /\btabindex=/.test(tag) ? tag : tag.replace(/>$/, ' tabindex="-1">'),
+  );
+  html = html.replace(/((?:href|src)="\/(styles\.css|site\.js))(?:\?[^"\s]*)?"/g,
+    (_, prefix, asset) => `${prefix}?v=${assetVersions[asset]}"`,
+  );
+  return html;
+}
+
+function localizeWhatsappMessages(html, textMap) {
+  return html.replace(/href="(https:\/\/wa\.me\/[^"\s]+)"/g, (attribute, href) => {
+    const url = new URL(href.replaceAll("&amp;", "&"));
+    const message = url.searchParams.get("text");
+    if (textMap[message] === undefined) return attribute;
+    url.searchParams.set("text", textMap[message]);
+    return `href="${escapeAttribute(url.href)}"`;
+  });
 }
 
 function translateVisibleHtml(html, textMap) {
@@ -268,7 +325,7 @@ function buildSchema(pageKey, locale) {
       name: "Eze en 3D",
       url: `${BASE_URL}/`,
       logo: { "@type": "ImageObject", url: `${BASE_URL}/logo.png` },
-      sameAs: ["https://www.instagram.com/eze.en.3d/"],
+      sameAs: ["https://www.instagram.com/eze.en.3d/", googleMapsUrl],
     },
     {
       "@type": "ProfessionalService",
@@ -284,7 +341,8 @@ function buildSchema(pageKey, locale) {
         addressCountry: "AR",
       },
       areaServed: ["Palermo", "CABA", "Buenos Aires", "Argentina"],
-      sameAs: ["https://www.instagram.com/eze.en.3d/"],
+      hasMap: googleMapsUrl,
+      sameAs: ["https://www.instagram.com/eze.en.3d/", googleMapsUrl],
     },
     {
       "@type": "WebPage",
@@ -413,7 +471,7 @@ function buildSitemap() {
               )
               .join("\n")}`
           : "";
-      entries.push(`  <url>\n    <loc>${urlFor(pageKey, locale)}</loc>\n${alternates}\n    <lastmod>2026-08-31</lastmod>\n    <changefreq>${pageKey === "policies" ? "yearly" : "monthly"}</changefreq>\n    <priority>${priorities[pageKey]}</priority>${images}\n  </url>`);
+      entries.push(`  <url>\n    <loc>${urlFor(pageKey, locale)}</loc>\n${alternates}\n    <lastmod>${contentUpdated}</lastmod>\n    <changefreq>${pageKey === "policies" ? "yearly" : "monthly"}</changefreq>\n    <priority>${priorities[pageKey]}</priority>${images}\n  </url>`);
     }
   }
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n  xmlns:xhtml="http://www.w3.org/1999/xhtml"\n  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${entries.join("\n")}\n</urlset>\n`;

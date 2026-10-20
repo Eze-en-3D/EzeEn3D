@@ -1,0 +1,13 @@
+# Eze en 3D: configuración del sitio
+
+- El sitio se publica como archivos estáticos con GitHub Pages. La portada que se sirve es `index.html` en la raíz del repositorio; cada ruta interna conserva su carpeta con `index.html`.
+- Mantener `CNAME`, las rutas existentes y los recursos con rutas absolutas desde la raíz. No desplegar `dist/`: es un directorio legado ignorado.
+- Las mejoras de contenido, UI, UX y medición deben funcionar con HTML, CSS y JavaScript del navegador. No reemplazar el sitio por una aplicación que requiera un backend, SSR o un proceso de Node en producción.
+- `styles.css` y `site.js` son compartidos. Node se usa para generar idiomas y validar; GitHub Pages sirve directamente los archivos resultantes del repositorio.
+- Las fuentes de contenido están en las páginas en español. Las traducciones y los datos estructurados se mantienen en `scripts/i18n-data.mjs`; regenerar con `npm run build:locales` después de editar HTML, CSS, JS o traducciones.
+- Ejecutar `npm run check` y probar los recorridos afectados en celular y escritorio. Comprobar especialmente apertura y cierre de preguntas frecuentes, menú, consultas y enlaces a la tienda.
+- **La calculadora es un recurso gratuito para personas que ya tienen impresoras 3D y quieren estimar sus propios costos. No es para que los clientes calculen pedidos a Eze en 3D. No agregar cotizaciones, captura de leads, WhatsApp comercial ni llamadas a contratar dentro de ese recurso. Mantener sus eventos y su análisis separados del recorrido comercial; sus visitas o salidas no son oportunidades comerciales perdidas.**
+- Al abrir la calculadora, mostrar los campos directamente después del título y el selector de moneda. No reintroducir avisos introductorios como «Calculadora gratuita para tu impresora 3D. Estimá…». La ayuda y la fuente/fecha de los tipos de cambio van debajo de la herramienta.
+- No inventar precios, plazos, testimonios ni datos de analítica. Las reseñas son una selección manual de opiniones reales, con nombres de pila y fecha mensual de verificación. Usar escritura normal, con iniciales y puntuación corregidas: no transformar las reseñas ni los nombres a mayúsculas y no alterar el sentido de lo que dijo la persona; la conexión automática con Google Business Profile queda para una tarea futura.
+- Clarity y los eventos de producción no deben registrar pruebas en localhost. No enviar contenido de consultas ni datos de contacto a eventos de analítica.
+- Mantener los cambios en vista previa hasta que el usuario solicite publicarlos. No hacer push, activar despliegues ni cambiar de alojamiento como parte de una revisión local.

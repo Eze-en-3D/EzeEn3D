@@ -14,17 +14,34 @@ Sitio web estatico simple publicado con GitHub Pages.
 - El archivo `CNAME` mantiene el dominio personalizado.
 - `sitemap.xml` y `robots.txt` tambien viven en la raiz para que Google los pueda leer.
 
+Las páginas 404 incluyen un redireccionamiento estático a su idioma cuando GitHub Pages sirve el fallback de una ruta inexistente con prefijo `/en/`, `/pt/` o `/ru/`. Las cuatro rutas explícitas `404.html` se excluyen para evitar bucles. El servidor Python de vista previa no aplica el fallback de GitHub Pages: validar allí las páginas 404 explícitas y verificar el fallback real después de una publicación autorizada.
+
 ## Sobre Node
 
 Este proyecto no necesita un build de Node para publicarse en GitHub Pages.
 
-El `package.json` solo tiene un comando de servidor local para probar la web:
+Para probar la web en un servidor local:
 
 ```bash
 npm run serve
 ```
 
 Ese comando abre un servidor local, pero no genera la web final. La web final son los archivos estaticos del proyecto, especialmente los `index.html` de la raiz y de cada carpeta.
+
+## Validar antes de publicar
+
+Despues de editar las paginas o traducciones, regenerar los idiomas y validar los archivos finales:
+
+```bash
+npm run build:locales
+npm run check
+```
+
+`check` usa solo modulos incluidos en Node.js, no modifica archivos y termina con un codigo de error si encuentra problemas. Revisa enlaces y assets locales en HTML, CSS y el manifest; anclas y referencias ARIA; IDs duplicados; un H1 por pagina; canonical, idioma y hreflang segun `scripts/i18n-data.mjs`; y JSON-LD parseable con la URL y el idioma correctos de cada pagina indexable. Las paginas 404 no requieren JSON-LD y los archivos de verificacion de Google no se tratan como paginas de contenido. Se excluyen `dist/`, `node_modules/` y `.git/`.
+
+En cada portada, tambien compara las preguntas y respuestas visibles de la FAQ con su `FAQPage` JSON-LD para detectar contenido estructurado desactualizado. Lee la pregunta del `summary > span` de cada `details.faq-item` y une los parrafos de `.faq-answer`; los enlaces de accion se validan por separado. No exige textos ni una cantidad fija de preguntas, y permite cambiar su orden. Al editar una respuesta, actualizar su traduccion y los datos de FAQ en `scripts/i18n-data.mjs`, regenerar los idiomas y volver a validar.
+
+El unico ID que se admite generado por JavaScript es `mobile-menu`, bajo un contrato explicito en `scripts/check-site.mjs`: la pagina debe cargar `/site.js` y contener el boton con `aria-controls="mobile-menu"`, el encabezado y la navegacion compartida. Si se agregan otros destinos dinamicos, actualizar ese contrato con sus condiciones. Esta validacion es estatica; completar la revision abriendo la web en escritorio y movil para probar menu, enlaces de WhatsApp y formulario. No consulta servicios externos ni comprueba el envio real de formularios.
 
 ## Reglas para cambios futuros
 
@@ -34,6 +51,14 @@ Ese comando abre un servidor local, pero no genera la web final. La web final so
 - Si se crea una pagina nueva que debe aparecer en Google, agregarla a `sitemap.xml`.
 - Si se cambian valores o contenido de la calculadora, revisar `calculadora/index.html` y `site.js`.
 - Mantener `styles.css` como hoja de estilos compartida.
+
+## Calculadora para quienes tienen impresoras 3D
+
+Es un recurso gratuito para estimar los costos de trabajos realizados con la propia impresora. No cotiza pedidos de clientes de Eze en 3D y no debe convertirse en un recorrido de captación comercial. Sus acciones principales son calcular, restaurar valores y consultar las instrucciones; no llevan a pedir un presupuesto ni muestran el WhatsApp flotante comercial.
+
+La página abre directamente en los campos, sin bloque introductorio. Los valores iniciales son ejemplos editables. USD y EUR usan la compra de billetes del Banco Nación verificada el 20/10/2026: 1.495 ARS/USD y 1.680 ARS/EUR ([fuente](https://www.bna.com.ar/Personas/)). Se actualizan manualmente en `currencyData` de `site.js`; mantener la fecha, los valores y las traducciones de la FAQ sincronizados. Los resultados estiman costos de quien usa la herramienta. Mantener las fórmulas y revisar el resultado antes de modificar parámetros o su orden.
+
+La medición incluye `page_audience=printer_resource` y `calculator_use` como uso de recurso. El resto del sitio usa `page_audience=commercial`. Analizar la calculadora por separado: una salida después de usar la herramienta no demuestra abandono de una consulta.
 
 ## Versiones por idioma
 
@@ -48,3 +73,18 @@ npm run build:locales
 ```
 
 Ese comando actualiza las paginas localizadas y los archivos `sitemap.xml` de la raiz y de `public/`.
+
+## Consultas y reseñas
+
+- El formulario de contacto prepara una consulta para WhatsApp. Los archivos STL, 3MF, OBJ y las fotos se adjuntan dentro del chat; el sitio no los almacena. El envio por email sigue disponible como alternativa.
+- La portada muestra extractos reales y una captura de la valoracion de Google verificada en octubre de 2026. No se actualiza automaticamente: al cambiar la valoracion o la cantidad de reseñas, revisar `index.html`, su mes de verificacion y las traducciones en `scripts/i18n-data.mjs`, y regenerar los idiomas. El enlace a Google siempre permite consultar las opiniones actuales.
+- `build:locales` agrega una version basada en el contenido a `styles.css` y `site.js` para renovar la cache cuando cambian. Ejecutarlo tambien despues de editar estos archivos. La fecha `contentUpdated` del generador debe reflejar la ultima actualizacion del contenido para el sitemap.
+
+## Medición y cambios de UX
+
+- Clarity carga sólo en `ezeen3d.com.ar` y `www.ezeen3d.com.ar`. Las vistas locales y otras previsualizaciones no cargan el grabador ni envían eventos de producción.
+- Los eventos de consultas, navegación y preguntas se gestionan en `site.js`. Abrir WhatsApp o la tienda mide el paso a ese canal; no confirma una venta ni un mensaje enviado. El éxito por email se registra después de la respuesta positiva del servicio.
+- Los campos de contacto están enmascarados para Clarity. Los eventos no incluyen nombres, emails, texto libre ni URLs con consultas personales.
+- La carga de GA4 debe usar el ID de medición verificado de la propiedad del negocio. No se configura un ID de ejemplo ni se supone que existen datos históricos sin acceder al informe correspondiente.
+- Las preguntas frecuentes funcionan con HTML nativo, incluso sin JavaScript. El validador compara sus preguntas y párrafos visibles con los datos estructurados.
+- Las reglas para conservar la publicación estática y no desplegar durante una revisión local están en `AGENTS.md`.

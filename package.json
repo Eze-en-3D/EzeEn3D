@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "build:locales": "node scripts/build-locales.mjs",
+    "check": "node scripts/check-site.mjs",
     "serve": "python3 -m http.server 4173"
   },
   "dependencies": {
