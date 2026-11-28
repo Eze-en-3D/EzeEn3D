@@ -316,6 +316,7 @@
   };
   const moneyLabelByField = localeConfig.calculator.moneyLabels;
 
+  // Precio de referencia del filamento: ARS 25.500 por kilo.
   const baseForm = {
     filamentKg: 25500,
     kwh: 140,
