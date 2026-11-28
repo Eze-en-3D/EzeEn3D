@@ -357,7 +357,7 @@ export const pageTexts = {
     ["octubre de 2026", "October 2026", "outubro de 2026", "октябре 2026 года"],
     ["Consultá las reseñas actuales en Google", "Check the latest reviews on Google", "Confira as avaliações atuais no Google", "Посмотреть актуальные отзывы в Google"],
     ["Ver todas las reseñas en Google", "View all reviews on Google", "Ver todas as avaliações no Google", "Посмотреть все отзывы в Google"],
-    ["Eze en 3D · Palermo, CABA", "Eze en 3D · Palermo, CABA", "Eze en 3D · Palermo, CABA", "Eze en 3D · Палермо, CABA"],
+    ["Palermo, CABA", "Palermo, CABA", "Palermo, CABA", "Палермо, CABA"],
     ["Impresiones 3D a pedido en Palermo, Buenos Aires", "On-demand 3D printing in Palermo, Buenos Aires", "Impressão 3D sob demanda em Palermo, Buenos Aires", "3D-печать на заказ в Палермо, Буэнос-Айрес"],
     ["Fabricamos piezas útiles, repuestos chicos y objetos personalizados en 3D. Mandanos una foto, una medida o una idea y te decimos si conviene imprimirla.", "We make useful parts, small spare parts and custom 3D-printed objects. Send us a photo, a measurement or an idea and we will tell you whether printing it makes sense.", "Produzimos peças úteis, pequenas peças de reposição e objetos personalizados em 3D. Envie uma foto, medida ou ideia e diremos se vale a pena imprimir.", "Мы печатаем полезные детали, небольшие запчасти и индивидуальные изделия. Пришлите фото, размер или идею — мы оценим, подходит ли 3D-печать."],
     ["Datos principales del servicio", "Key service details", "Principais dados do serviço", "Основная информация об услуге"],

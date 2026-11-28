@@ -257,7 +257,7 @@
       locale: "es-AR",
       rate: 1,
       defaults: {
-        filamentKg: 25000,
+        filamentKg: 25500,
         kwh: 140,
         spareParts: 150000,
         supplies: 0,
@@ -268,7 +268,7 @@
       locale: "en-US",
       rate: 1495,
       defaults: {
-        filamentKg: 16.72,
+        filamentKg: 17.06,
         kwh: 0.09,
         spareParts: 100.33,
         supplies: 0,
@@ -279,7 +279,7 @@
       locale: "de-DE",
       rate: 1680,
       defaults: {
-        filamentKg: 14.88,
+        filamentKg: 15.18,
         kwh: 0.08,
         spareParts: 89.29,
         supplies: 0,
@@ -317,7 +317,7 @@
   const moneyLabelByField = localeConfig.calculator.moneyLabels;
 
   const baseForm = {
-    filamentKg: 25000,
+    filamentKg: 25500,
     kwh: 140,
     watts: 120,
     machineHours: 4300,
