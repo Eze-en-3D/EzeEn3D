@@ -107,12 +107,14 @@ svg {
   width: 42px;
   height: 42px;
   place-items: center;
+  overflow: hidden;
+  border-radius: 10px;
 }
 
 .brand-mark img {
   width: 42px;
   height: 42px;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .nav-links {

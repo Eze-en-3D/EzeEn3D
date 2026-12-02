@@ -15,19 +15,7 @@ import {
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(scriptDirectory, "..");
 const assetVersions = Object.fromEntries(
-  [
-    "styles.css",
-    "site.js",
-    "logo.svg",
-    "logo.png",
-    "logo-256.png",
-    "public/brand/logo-on-dark.svg",
-    "public/favicon/favicon.svg",
-    "public/favicon/favicon-96x96.png",
-    "public/favicon/favicon.ico",
-    "public/favicon/apple-touch-icon.png",
-    "public/favicon/site.webmanifest",
-  ].map((asset) => [
+  ["styles.css", "site.js"].map((asset) => [
     asset,
     createHash("sha256").update(fs.readFileSync(path.join(root, asset))).digest("hex").slice(0, 12),
   ]),
@@ -243,19 +231,16 @@ function improveSharedMarkup(html) {
     })(window, document);
   </script>`;
   });
+  // The SVG embeds a 2.3 MB bitmap; the existing 96px PNG is the lighter favicon.
+  html = html.replace(/\s*<link\b[^>]*type="image\/svg\+xml"[^>]*>/gi, "");
   html = html.replace(/\s*<a\b[^>]*class="skip-link"[^>]*>[\s\S]*?<\/a>/gi, "");
   html = html.replace(/(<body\b[^>]*>)/i, '$1\n  <a class="skip-link" href="#contenido">Saltar al contenido</a>');
   html = html.replace(/<main\b[^>]*>/i, (tag) =>
     /\btabindex=/.test(tag) ? tag : tag.replace(/>$/, ' tabindex="-1">'),
   );
-  // Refresh shared assets without discarding other query parameters or fragments.
-  html = html.replace(/\b(href|src)="(\/(?!\/)[^"\s]*)"/g, (attribute, name, value) => {
-    const url = new URL(value.replaceAll("&amp;", "&"), BASE_URL);
-    const version = assetVersions[url.pathname.slice(1)];
-    if (!version) return attribute;
-    url.searchParams.set("v", version);
-    return `${name}="${escapeAttribute(`${url.pathname}${url.search}${url.hash}`)}"`;
-  });
+  html = html.replace(/((?:href|src)="\/(styles\.css|site\.js))(?:\?[^"\s]*)?"/g,
+    (_, prefix, asset) => `${prefix}?v=${assetVersions[asset]}"`,
+  );
   return html;
 }
 

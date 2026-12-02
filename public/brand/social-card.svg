@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
-  <rect width="1200" height="630" fill="#0A0710"/>
-  <g transform="translate(137 135) scale(2.8)"><path fill="#3E70D6" d="M15 45.83975 L65 16.97223 C73 12.35343 82 11.94189 90 16.56069 L113 29.83975 A10 10 0 0 1 108 48.5 C98 48.5 92 40.5 80 40.5 C60 40.5 40 64.5 20 64.5 A10 10 0 0 1 15 45.83975 Z"/>
-<path fill="#2783FF" d="M20 73.5 C40 73.5 60 49.5 80 49.5 C92 49.5 98 57.5 108 57.5 A8 8 0 0 1 108 73.5 C98 73.5 92 65.5 80 65.5 C60 65.5 40 89.5 20 89.5 A8 8 0 0 1 20 73.5 Z"/>
-<path fill="#67C7F5" d="M20 98.5 C40 98.5 60 74.5 80 74.5 C92 74.5 98 82.5 108 82.5 A8 8 0 0 1 108 98.5 C98 98.5 92 90.5 80 90.5 C60 90.5 40 114.5 20 114.5 A8 8 0 0 1 20 98.5 Z"/></g>
-  <text x="546" y="305" font-family="Inter" font-size="78" font-weight="700" font-style="normal" fill="#FFFAF0">Eze en 3D</text>
-  <text x="550" y="365" font-family="Inter" font-size="28" font-weight="400" font-style="normal" fill="#D1C7DA">Impresión 3D a pedido</text>
-</svg>

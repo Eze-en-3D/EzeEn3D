@@ -43,14 +43,6 @@ En cada portada, tambien compara las preguntas y respuestas visibles de la FAQ c
 
 El unico ID que se admite generado por JavaScript es `mobile-menu`, bajo un contrato explicito en `scripts/check-site.mjs`: la pagina debe cargar `/site.js` y contener el boton con `aria-controls="mobile-menu"`, el encabezado y la navegacion compartida. Si se agregan otros destinos dinamicos, actualizar ese contrato con sus condiciones. Esta validacion es estatica; completar la revision abriendo la web en escritorio y movil para probar menu, enlaces de WhatsApp y formulario. No consulta servicios externos ni comprueba el envio real de formularios.
 
-## Logo y variantes
-
-`logo.svg` es la versión vectorial en color para fondos claros. En el encabezado oscuro se usa `public/brand/logo-on-dark.svg`; `public/brand/logo-mono.svg` permite una reproducción monocromática con `currentColor` al insertarlo como SVG. Conservar el espacio libre y las proporciones del símbolo, sin recortarlo ni estirarlo.
-
-La construcción compartida está en `scripts/brand-geometry.mjs`: hombros de 30°, remates redondos tangentes y dos cintas inferiores con la misma curva. La separación vertical es de 9 unidades en la versión general y 11 en la compacta para favicons; el espesor de las cintas es 16 y 17, respectivamente, sobre un lienzo de 128. Cambiar esta fuente y regenerar todas las variantes juntas; `build:brand` sobrescribe los SVG exportados. Dejar alrededor del símbolo un margen libre mínimo de un octavo de su ancho. La lámina `public/brand/logo-preview.png` muestra versiones, escala y aplicación en el encabezado.
-
-`npm run build:brand` genera los PNG, el kit de favicons y la tarjeta social de 1200 × 630 a partir de los vectores. Para generarlos localmente requiere ImageMagick 7 (`magick`), `zip` y la fuente Inter instalada en pesos 400 y 700 para la tarjeta; el sitio publicado sirve los archivos resultantes sin esas dependencias. Los favicons usan una composición compacta y los iconos instalables conservan margen para sus recortes. Después, ejecutar `npm run build:locales` y `npm run check`. El generador de idiomas agrega versiones por contenido al logo del encabezado, los favicons y el manifest para renovar la caché. La tarjeta social general vive en `public/brand/social-card.png`; la tienda conserva su foto de producto.
-
 ## Reglas para cambios futuros
 
 - No reemplazar la pagina por una app que dependa de servidor.
@@ -86,7 +78,7 @@ Ese comando actualiza las paginas localizadas y los archivos `sitemap.xml` de la
 
 - El formulario de contacto prepara una consulta para WhatsApp. Los archivos STL, 3MF, OBJ y las fotos se adjuntan dentro del chat; el sitio no los almacena. El envio por email sigue disponible como alternativa.
 - La portada muestra extractos reales y una captura de la valoracion de Google verificada en octubre de 2026. No se actualiza automaticamente: al cambiar la valoracion o la cantidad de reseñas, revisar `index.html`, su mes de verificacion y las traducciones en `scripts/i18n-data.mjs`, y regenerar los idiomas. El enlace a Google siempre permite consultar las opiniones actuales.
-- `build:locales` agrega una version basada en el contenido a `styles.css`, `site.js` y los recursos compartidos de marca para renovar la cache cuando cambian. Ejecutarlo tambien despues de editar estos archivos. La fecha `contentUpdated` del generador debe reflejar la ultima actualizacion del contenido para el sitemap.
+- `build:locales` agrega una version basada en el contenido a `styles.css` y `site.js` para renovar la cache cuando cambian. Ejecutarlo tambien despues de editar estos archivos. La fecha `contentUpdated` del generador debe reflejar la ultima actualizacion del contenido para el sitemap.
 
 ## Medición y cambios de UX
 
