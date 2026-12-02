@@ -15,7 +15,7 @@ import {
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(scriptDirectory, "..");
 const assetVersions = Object.fromEntries(
-  ["styles.css", "site.js"].map((asset) => [
+  ["styles.css", "site.js", "logo.png", "logo-256.png", "public/favicon/favicon-96x96.png", "public/favicon/favicon.ico", "public/favicon/apple-touch-icon.png", "public/favicon/site.webmanifest"].map((asset) => [
     asset,
     createHash("sha256").update(fs.readFileSync(path.join(root, asset))).digest("hex").slice(0, 12),
   ]),
@@ -238,9 +238,15 @@ function improveSharedMarkup(html) {
   html = html.replace(/<main\b[^>]*>/i, (tag) =>
     /\btabindex=/.test(tag) ? tag : tag.replace(/>$/, ' tabindex="-1">'),
   );
-  html = html.replace(/((?:href|src)="\/(styles\.css|site\.js))(?:\?[^"\s]*)?"/g,
-    (_, prefix, asset) => `${prefix}?v=${assetVersions[asset]}"`,
-  );
+  // Version restored brand assets as well, so browsers drop the replaced icons.
+  html = html.replace(/\b(href|src|content)="((?:https:\/\/ezeen3d\.com\.ar)?\/(?!\/)[^"\s]*)"/g, (attribute, name, value) => {
+    const url = new URL(value.replaceAll("&amp;", "&"), BASE_URL);
+    const version = assetVersions[url.pathname.slice(1)];
+    if (!version) return attribute;
+    url.searchParams.set("v", version);
+    const versioned = value.startsWith("https:") ? url.href : `${url.pathname}${url.search}${url.hash}`;
+    return `${name}="${escapeAttribute(versioned)}"`;
+  });
   return html;
 }
 
