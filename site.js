@@ -257,7 +257,7 @@
       locale: "es-AR",
       rate: 1,
       defaults: {
-        filamentKg: 25500,
+        filamentKg: 26500,
         kwh: 140,
         spareParts: 150000,
         supplies: 0,
@@ -268,7 +268,7 @@
       locale: "en-US",
       rate: 1495,
       defaults: {
-        filamentKg: 17.06,
+        filamentKg: 17.73,
         kwh: 0.09,
         spareParts: 100.33,
         supplies: 0,
@@ -279,7 +279,7 @@
       locale: "de-DE",
       rate: 1680,
       defaults: {
-        filamentKg: 15.18,
+        filamentKg: 15.77,
         kwh: 0.08,
         spareParts: 89.29,
         supplies: 0,
@@ -316,9 +316,9 @@
   };
   const moneyLabelByField = localeConfig.calculator.moneyLabels;
 
-  // Precio de referencia del filamento: ARS 25.500 por kilo.
+  // Precio de referencia del filamento: ARS 26.500 por kilo.
   const baseForm = {
-    filamentKg: 25500,
+    filamentKg: currencyData.ARS.defaults.filamentKg,
     kwh: 140,
     watts: 120,
     machineHours: 4300,
