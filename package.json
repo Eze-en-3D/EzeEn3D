@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "build:locales": "node scripts/build-locales.mjs",
+    "sync:prices": "node scripts/sync-prices.mjs && npm run build:locales && npm run check",
+    "test": "node --test scripts/*.test.mjs",
     "check": "node scripts/check-site.mjs",
     "serve": "python3 -m http.server 4173"
   },

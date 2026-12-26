@@ -2,10 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { lampPrices, formatPrice } from "./lamp-prices.mjs";
 import {
   BASE_URL,
   commonTexts,
   faq,
+  lampProducts,
   locales,
   pages,
   pageTexts,
@@ -22,10 +24,12 @@ const assetVersions = Object.fromEntries(
 );
 const languageOrder = ["es", "en", "pt", "ru"];
 const googleMapsUrl = "https://maps.app.goo.gl/GzjV3HAk98miATyv8";
-const contentUpdated = "2026-10-20";
+const contentUpdated = "2026-12-25";
 const homepageHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const canonicalWhatsappIcon = findLinkedIcon(homepageHtml, "wa.me/");
-const canonicalStoreIcon = findLinkedIcon(homepageHtml, "mitiendanube.com/");
+// Product links use an arrow. Keep the shopping bag in the header independent.
+const storeProductsPath = "mitiendanube.com/productos/";
+const canonicalStoreIcon = findLinkedIcon(homepageHtml, storeProductsPath);
 const oldWhatsappUrl =
   "https://wa.me/5491176445565?text=Hola%20Eze%2C%20quiero%20pedir%20presupuesto%20para%20una%20impresi%C3%B3n%203D%20a%20pedido.";
 
@@ -99,8 +103,21 @@ function localizePage(sourceHtml, pageKey, locale) {
   html = localizeWhatsappMessages(html, textMap);
   html = normalizeLinkedIcons(html);
   html = translateVisibleHtml(html, textMap);
+  html = renderPrices(html, localeConfig.lang);
   html = injectLanguageSwitcher(html, pageKey, locale);
   return html.endsWith("\n") ? html : `${html}\n`;
+}
+
+function renderPrices(html, language) {
+  const checked = new Date(lampPrices.date);
+  const date = checked.toLocaleDateString(language, { timeZone: "UTC", year: "numeric", month: "2-digit", day: "2-digit" });
+  return html
+    .replace(/<span class="price" data-price="([a-z]+)"(?: hidden)?>[^<]*<\/span>/g, (_, key) => {
+      const price = lampPrices.ars[key];
+      return `<span class="price" data-price="${key}"${price === null ? " hidden" : ""}>${formatPrice(price)}</span>`;
+    })
+    .replace(/<time data-price-date datetime="[^"]+">[^<]*<\/time>/g,
+      `<time data-price-date datetime="${lampPrices.date}">${date}</time>`);
 }
 
 function findLinkedIcon(html, hrefFragment) {
@@ -125,7 +142,7 @@ function normalizeLinkedIcons(html) {
 
     let canonicalIcon;
     if (openingTag.includes("wa.me/")) canonicalIcon = canonicalWhatsappIcon;
-    if (openingTag.includes("mitiendanube.com/")) canonicalIcon = canonicalStoreIcon;
+    if (openingTag.includes(storeProductsPath)) canonicalIcon = canonicalStoreIcon;
     if (!canonicalIcon) return anchor;
 
     const width = currentIcon.match(/\bwidth="([^"]+)"/i)?.[1];
@@ -410,16 +427,7 @@ function buildSchema(pageKey, locale) {
 
   if (pageKey === "shop") {
     const productNames = ["Kumo", "Nido", "Aria", "Vórtice", "Burbuja", "Halo", "Amanita", "Órbita"];
-    const productUrls = [
-      "velador-lampara-de-mesa-kumo-15oxq",
-      "velador-lampara-de-mesa-nido-5ax0s",
-      "velador-lampara-de-mesa-aria-e0rrx",
-      "velador-lampara-de-mesa-vortice-byxnf",
-      "velador-lampara-de-mesa-burbuja-18qat",
-      "velador-lampara-halo-1pm93",
-      "velador-lampara-de-mesa-modelo-amanita-1p951",
-      "velador-lampara-de-mesa-orbita-1v2lh",
-    ];
+    const productUrls = Object.values(lampProducts);
     graph.push({
       "@type": "ItemList",
       "@id": `${canonical}#lamps`,
@@ -429,7 +437,7 @@ function buildSchema(pageKey, locale) {
         "@type": "ListItem",
         position: index + 1,
         name,
-        url: `https://ezeen3d.mitiendanube.com/productos/${productUrls[index]}/`,
+        url: productUrls[index],
       })),
     });
   }

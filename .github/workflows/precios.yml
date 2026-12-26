@@ -1,0 +1,59 @@
+name: Precios de Tiendanube
+on:
+  schedule:
+    # Hora argentina 00:17, 04:17, 08:17, 12:17, 16:17 y 20:17.
+    - cron: '17 3,7,11,15,19,23 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: precios-tiendanube
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  precios:
+    if: github.ref == 'refs/heads/main' && github.repository == 'Eze-en-3D/EzeEn3D'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Comprobar el lector y el sitio antes de actualizar
+        run: |
+          npm test
+          npm run check
+          npm run build:locales
+          git diff --exit-code --stat
+      - name: Verificar la tienda y regenerar los precios
+        run: npm run sync:prices
+      - name: Guardar únicamente los precios y las páginas de catálogo
+        run: |
+          git add -- scripts/lamp-prices.json index.html tienda/index.html \
+            en/index.html en/shop/index.html pt/index.html pt/loja/index.html ru/index.html ru/magazin/index.html
+          git diff --exit-code --stat
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Actualizar precios verificados de Tiendanube'
+            git push origin HEAD:main
+          fi
+      # Los pushes del token de Actions no disparan Pages por sí solos.
+      # Si falló el despliegue anterior, reintentar aun sin cambios de precio.
+      - name: Actualizar GitHub Pages si falta publicar esta revisión de precios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(git log -1 --format=%s)" != 'Actualizar precios verificados de Tiendanube' ]; then exit 0; fi
+          tip=$(git rev-parse HEAD)
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" != "$tip" ]; then exit 0; fi
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '.commit + " " + .status')
+          case "$latest" in
+            "$tip built"|"$tip building"|"$tip queued") exit 0 ;;
+          esac
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent

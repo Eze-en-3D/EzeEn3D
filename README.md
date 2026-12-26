@@ -76,15 +76,45 @@ Ese comando actualiza las paginas localizadas y los archivos `sitemap.xml` de la
 
 ## Consultas y reseñas
 
+- Los tres modelos de la portada son ejemplos renderizados. Se cambian con las flechas o deslizando en una pantalla táctil. Las imágenes WebP de 640 y 1200 px, los PNG de respaldo para navegadores antiguos y los giros en MP4 están en `public/modelos/`. La portada conserva las imágenes como base y pide sólo el giro visible tras cargar la página. Cada clip dura 3,2 segundos, sin audio ni bucle. Se reproduce una vez al seleccionar el modelo y se puede repetir al volver a pasar el mouse. Se omite con movimiento reducido, ahorro de datos, conexión lenta o capacidad insuficiente. Al probar, verificar también la navegación sin video. La tipografía Onest y su licencia están en `public/fonts/`.
 - El formulario de contacto prepara una consulta para WhatsApp. Los archivos STL, 3MF, OBJ y las fotos se adjuntan dentro del chat; el sitio no los almacena. El envio por email sigue disponible como alternativa.
 - La portada muestra extractos reales y una captura de la valoracion de Google verificada en octubre de 2026. No se actualiza automaticamente: al cambiar la valoracion o la cantidad de reseñas, revisar `index.html`, su mes de verificacion y las traducciones en `scripts/i18n-data.mjs`, y regenerar los idiomas. El enlace a Google siempre permite consultar las opiniones actuales.
 - `build:locales` agrega una version basada en el contenido a `styles.css` y `site.js` para renovar la cache cuando cambian. Ejecutarlo tambien despues de editar estos archivos. La fecha `contentUpdated` del generador debe reflejar la ultima actualizacion del contenido para el sitemap.
 
+## Precios de Tiendanube
+
+Una vez incorporado a `main`, el flujo «Precios de Tiendanube» de GitHub Actions consulta la [categoría pública de lámparas](https://ezeen3d.mitiendanube.com/lamparas-veladores/) cada cuatro horas, a partir de las 00:17 de Argentina. Se puede adelantar con «Run workflow». La web sigue siendo estática. Ninguna visita genera consultas adicionales a la tienda. No requiere credenciales de Tiendanube.
+
+- El lector identifica las ocho fichas por sus URL en `lampProducts` de `scripts/i18n-data.mjs`. Comprueba la oferta en ARS y las variantes disponibles. Excluye descuentos condicionados al medio de pago. Si no hay stock o los importes difieren entre variantes vendibles, omite el precio de ese modelo y conserva los enlaces.
+- `scripts/lamp-prices.json` guarda los precios y la fecha argentina de la última revisión. El flujo regenera y verifica la portada y la colección en los cuatro idiomas. Sólo guarda cambios en esas ocho páginas y el archivo de precios si hay variaciones o cambia la fecha. Luego solicita la compilación de Pages desde la misma rama.
+- Ante un error de red, moneda, estructura o una ficha faltante, el flujo falla sin publicar y conserva la última revisión válida. Si pasan tres días de calendario, el navegador oculta los precios. Sin JavaScript se conserva el HTML fechado. Revisar los errores en Actions si la tienda cambia su plantilla, categoría o enlaces.
+- Para validar localmente usá `npm test` y `npm run sync:prices`. El segundo consulta el catálogo real, actualiza la copia local y ejecuta el generador y los controles del sitio. `npm run build:locales` y `npm run check` por separado siguen funcionando sin red.
+
 ## Medición y cambios de UX
 
 - Clarity carga sólo en `ezeen3d.com.ar` y `www.ezeen3d.com.ar`. Las vistas locales y otras previsualizaciones no cargan el grabador ni envían eventos de producción.
+- En Clarity, el filtro `site_version=catalogo_202612` identifica las páginas comerciales de este rediseño. Para comparar ubicaciones de WhatsApp, `cta_location=header_whatsapp` identifica el acceso que aparece en la cabecera al pasar el botón principal. Los accesos al menú móvil y el botón flotante de escritorio conservan `mobile_menu` y `floating_button`. Los filtros de Clarity agrupan sesiones.
 - Los eventos de consultas, navegación y preguntas se gestionan en `site.js`. Abrir WhatsApp o la tienda mide el paso a ese canal; no confirma una venta ni un mensaje enviado. El éxito por email se registra después de la respuesta positiva del servicio.
 - Los campos de contacto están enmascarados para Clarity. Los eventos no incluyen nombres, emails, texto libre ni URLs con consultas personales.
 - La carga de GA4 debe usar el ID de medición verificado de la propiedad del negocio. No se configura un ID de ejemplo ni se supone que existen datos históricos sin acceder al informe correspondiente.
 - Las preguntas frecuentes funcionan con HTML nativo, incluso sin JavaScript. El validador compara sus preguntas y párrafos visibles con los datos estructurados.
 - Las reglas para conservar la publicación estática y no desplegar durante una revisión local están en `AGENTS.md`.
+
+### GA4: clics comerciales y uso de la calculadora
+
+`GA4_MEASUREMENT_ID` en `site.js` activa la etiqueta sólo en los dominios de producción. Con el valor vacío no se carga GA4. Cada página envía una sola vista automática y un contexto de evento: `page_audience` (`commercial` o `printer_resource`), `page_type` y `site_language`. La audiencia describe la página; no se guarda como atributo permanente de la persona.
+
+| Evento | Qué registra | Audiencia |
+| --- | --- | --- |
+| `whatsapp_click` | Intento de abrir WhatsApp desde un enlace o una consulta preparada | `commercial` |
+| `store_click` | Clic que lleva a Tiendanube | `commercial` |
+| `calculator_use` | Cálculo válido al pedir el resultado | `printer_resource` |
+| `calculator_reset` | Restauración de los valores de la herramienta | `printer_resource` |
+
+Los eventos de formulario distinguen inicio, error, preparación de WhatsApp, intento de email y respuesta positiva del servicio. Preparar un mensaje no confirma su envío. Los nombres históricos `conversion_whatsapp`, `online_shop_click` y `conversion_store_visit` se conservan en Clarity y no se envían a GA4, para evitar duplicar clics.
+
+Antes de activar el ID, revisar el flujo web en GA4 y desactivar los clics salientes y las interacciones con formularios de la medición mejorada. Esas detecciones automáticas duplicarían este seguimiento y podrían incluir la URL completa de un enlace de WhatsApp. Los eventos propios envían sólo categorías: nunca nombres, emails, consultas, archivos ni el contenido del mensaje. La URL de página se toma de la ruta canónica sin consulta ni fragmento, y la referencia se limita a su origen. Esta configuración no conserva parámetros UTM; una futura medición de campañas necesita una lista explícita de campos permitidos.
+
+Registrar `page_audience`, `page_type`, `site_language` y `cta_location` como dimensiones personalizadas de ámbito **evento**. Para analizar consultas y tienda, filtrar por `page_audience=commercial`; para analizar la herramienta, usar `page_audience=printer_resource`. También aplicar ese filtro a las visitas usadas como denominador: no sumar las visitas a la calculadora al calcular la tasa de clic comercial. Ningún evento de la calculadora debe marcarse como evento clave comercial.
+
+Para probar la propiedad real, abrir una URL de producción con `?analytics_debug=1` y revisar DebugView. El parámetro habilita el modo de prueba únicamente en esa visita y no se envía en la URL de página. Comprobar un solo `whatsapp_click` o `store_click` por acción y que las acciones de calculadora aparezcan con su audiencia propia. No enviar mensajes ni emails durante la comprobación. Los informes habituales y las dimensiones nuevas pueden tardar entre 24 y 48 horas en estar disponibles.

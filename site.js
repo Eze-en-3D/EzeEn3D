@@ -3,6 +3,9 @@
 
   const WEB3FORMS_ACCESS_KEY = "9cd30c6e-e2b0-4636-9478-f7c610752891";
   const WHATSAPP_NUMBER = "5491176445565";
+  // Activate only after supplying a verified GA4 Measurement ID for this site.
+  // First disable automatic outbound/form/search measurement in that GA4 stream.
+  const GA4_MEASUREMENT_ID = "";
 
   const localeConfigs = {
     es: {
@@ -19,8 +22,6 @@
         contact: "/contacto/",
         policies: "/politicas-de-impresion-3d/",
       },
-      nav: ["Inicio", "Impresión 3D a pedido", "Repuestos", "Personalizados", "Tienda", "Contacto"],
-      policy: "Políticas de impresión 3D",
       calculator: {
         reset: "restaurar valores base",
         resultAnnouncement: "Resultado estimado:",
@@ -76,8 +77,6 @@
         contact: "/en/contact/",
         policies: "/en/3d-printing-policies/",
       },
-      nav: ["Home", "On-demand 3D printing", "Spare parts", "Custom products", "Shop", "Contact"],
-      policy: "3D printing policies",
       calculator: {
         reset: "restore default values",
         resultAnnouncement: "Estimated result:",
@@ -133,8 +132,6 @@
         contact: "/pt/contato/",
         policies: "/pt/politicas-de-impressao-3d/",
       },
-      nav: ["Início", "Impressão 3D sob demanda", "Peças de reposição", "Personalizados", "Loja", "Contato"],
-      policy: "Políticas de impressão 3D",
       calculator: {
         reset: "restaurar valores padrão",
         resultAnnouncement: "Resultado estimado:",
@@ -190,8 +187,6 @@
         contact: "/ru/kontakty/",
         policies: "/ru/politika-3d-pechati/",
       },
-      nav: ["Главная", "3D-печать на заказ", "Запчасти", "Индивидуальные изделия", "Магазин", "Контакты"],
-      policy: "Правила 3D-печати",
       calculator: {
         reset: "восстановить значения",
         resultAnnouncement: "Расчётная сумма:",
@@ -240,15 +235,9 @@
   const analyticsHosts = new Set(["ezeen3d.com.ar", "www.ezeen3d.com.ar"]);
   const sentClarityTags = new Set();
   let trackingInitialized = false;
-
-  const primaryNavItems = [
-    [localeConfig.nav[0], localeConfig.routes.home],
-    [localeConfig.nav[1], localeConfig.routes.onDemand],
-    [localeConfig.nav[2], localeConfig.routes.spares],
-    [localeConfig.nav[3], localeConfig.routes.custom],
-    [localeConfig.nav[4], localeConfig.routes.shop],
-    [localeConfig.nav[5], localeConfig.routes.contact],
-  ];
+  let ga4Initialized = false;
+  let ga4Active = false;
+  let ga4PageContext = null;
 
   // Banco Nación, billetes / compra, 20-10-2026. Fuente: https://www.bna.com.ar/Personas/
   const currencyData = {
@@ -316,7 +305,6 @@
   };
   const moneyLabelByField = localeConfig.calculator.moneyLabels;
 
-  // Precio de referencia del filamento: ARS 26.500 por kilo.
   const baseForm = {
     filamentKg: currencyData.ARS.defaults.filamentKg,
     kwh: 140,
@@ -337,9 +325,11 @@
     '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>';
 
   document.addEventListener("DOMContentLoaded", () => {
-    initMobileMenu();
-    initPolicyLink();
     initWhatsappLink();
+    initMobileMenu();
+    initModels();
+    checkPriceDate();
+    initGA4();
     initTracking();
     initCalculator();
     initContactForm();
@@ -359,18 +349,23 @@
       menu.setAttribute("aria-label", localeConfig.mobileMenu);
       menu.hidden = true;
 
-      for (const [label, href] of primaryNavItems) {
-        const link = document.createElement("a");
-        link.href = href;
-        link.textContent = label;
-        if (normalizePath(window.location.pathname) === normalizePath(href)) {
-          link.classList.add("active");
-          link.setAttribute("aria-current", "page");
-        }
+      // Reuse the localized links and fragment targets of the desktop menu.
+      for (const item of navContainer.querySelectorAll(".nav-links a")) {
+        const link = item.cloneNode(true);
         link.addEventListener("click", () => setMenuOpen(false, "navigation"));
         menu.append(link);
       }
 
+      const chat = document.querySelector(".whatsapp-float");
+      if (chat) {
+        const link = chat.cloneNode(true);
+        link.className = "menu-quote";
+        link.hidden = false;
+        link.dataset.analyticsLocation = "mobile_menu";
+        link.append("WhatsApp");
+        link.addEventListener("click", () => setMenuOpen(false, "navigation"));
+        menu.append(link);
+      }
       header.insertBefore(menu, navContainer.nextSibling);
     }
 
@@ -391,7 +386,7 @@
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape" || button.getAttribute("aria-expanded") !== "true") return;
       setMenuOpen(false, "escape");
-      button.focus();
+      button.focus({ preventScroll: true });
     });
 
     document.addEventListener("focusin", (event) => {
@@ -400,9 +395,12 @@
       }
     });
 
-    window.matchMedia("(min-width: 981px)").addEventListener("change", (event) => {
+    const desktop = window.matchMedia("(min-width: 981px)");
+    const closeOnDesktop = (event) => {
       if (event.matches) setMenuOpen(false, "viewport_change");
-    });
+    };
+    if (desktop.addEventListener) desktop.addEventListener("change", closeOnDesktop);
+    else desktop.addListener(closeOnDesktop);
 
     function setMenuOpen(open, reason) {
       const wasOpen = button.getAttribute("aria-expanded") === "true";
@@ -430,6 +428,28 @@
     link.href = whatsappUrl(content.messages[page] || content.messages.home);
     link.setAttribute("aria-label", content.label);
     link.title = content.title;
+    // On small screens reuse the shortcut in the sticky header so it never
+    // covers the gallery, product links or form.
+    const primary = document.querySelector('.hero-actions a[href^="https://wa.me/"]');
+    const nav = document.querySelector(".site-header .nav");
+    if (primary && nav) {
+      link.hidden = true;
+      nav.querySelector(".nav-action")?.before(link);
+      // A jump to a fragment can skip over the entire CTA between two frames.
+      // Compare the actual positions, including when the header changes height.
+      const updateShortcut = () => {
+        const hide = primary.getBoundingClientRect().bottom > nav.getBoundingClientRect().bottom;
+        if (link.hidden !== hide) {
+          link.hidden = hide;
+          nav.classList.toggle("has-chat", !hide);
+        }
+      };
+      updateShortcut();
+      window.addEventListener("scroll", updateShortcut, { passive: true });
+      window.addEventListener("resize", updateShortcut);
+      window.addEventListener("pageshow", updateShortcut);
+      document.fonts?.ready.then(updateShortcut);
+    }
     link.dataset.analyticsAction = "whatsapp";
     link.dataset.analyticsLocation = "floating_button";
     link.dataset.analyticsService = page;
@@ -437,17 +457,136 @@
     link.rel = "noopener noreferrer";
   }
 
-  function initPolicyLink() {
-    if (normalizePath(window.location.pathname) !== normalizePath(localeConfig.routes.home)) return;
+  function initModels() {
+    const gallery = document.querySelector(".model-gallery");
+    if (!gallery) return;
+    const models = [...gallery.querySelectorAll(".model")];
+    const controls = gallery.querySelector(".model-controls");
+    if (models.length < 2 || !controls) return;
+    let current = 0;
+    const turnModel = modelMotion(gallery);
+    turnModel(models[current]);
+    function changeModel(step) {
+      models[current].hidden = true;
+      current = (current + step + models.length) % models.length;
+      models[current].hidden = false;
+      turnModel(models[current]);
+    }
+    controls.hidden = false;
+    const [previous, next] = controls.querySelectorAll("button");
+    previous.addEventListener("click", () => changeModel(-1));
+    next.addEventListener("click", () => changeModel(1));
 
-    const footerNav = document.querySelector(".site-footer nav");
-    if (!footerNav) return;
-    if (footerNav.querySelector(`a[href="${localeConfig.routes.policies}"]`)) return;
+    let start = null;
+    gallery.addEventListener("touchstart", (event) => {
+      start = event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    gallery.addEventListener("touchcancel", () => { start = null; });
+    gallery.addEventListener("touchend", (event) => {
+      if (!start) return;
+      const dx = event.changedTouches[0].clientX - start.clientX;
+      const dy = event.changedTouches[0].clientY - start.clientY;
+      start = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+        if (event.cancelable) event.preventDefault();
+        changeModel(dx < 0 ? 1 : -1);
+      }
+    });
+  }
 
-    const link = document.createElement("a");
-    link.href = localeConfig.routes.policies;
-    link.textContent = localeConfig.policy;
-    footerNav.append(link);
+  // The image is the permanent content. Only enhance the visible model, once
+  // the page has loaded and the device can decode the short, silent turn.
+  function modelMotion(gallery) {
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const network = navigator.connection;
+    const video = document.createElement("video");
+    if (!motion.addEventListener || !video.requestVideoFrameCallback || !video.canPlayType('video/mp4; codecs="avc1.64001F"') ||
+        !("IntersectionObserver" in window) || navigator.hardwareConcurrency < 4 || navigator.deviceMemory < 4 ||
+        network?.saveData || /2g|3g/.test(network?.effectiveType) || network?.downlink < 3) return () => {};
+
+    let selected, active, timer;
+    let visible = false;
+    let ready = document.readyState === "complete";
+    let played = false;
+    function stop() {
+      clearTimeout(timer);
+      if (!active) return;
+      const clip = active;
+      active = null;
+      clip.parentElement.classList.remove("turning");
+      clip.pause();
+      clip.remove();
+      clip.removeAttribute("src");
+      clip.load();
+    }
+    function update() {
+      if (!ready || !visible || document.hidden || !motion.matches) return stop();
+      if (active || played) return;
+      clearTimeout(timer);
+      timer = setTimeout(play, 350);
+    }
+    function play() {
+      const image = selected.querySelector("img[data-turn]");
+      if (!image?.naturalWidth) return;
+      played = true;
+      const clip = document.createElement("video");
+      active = clip;
+      clip.muted = true;
+      clip.playsInline = true;
+      clip.disablePictureInPicture = true;
+      clip.setAttribute("aria-hidden", "true");
+      const finish = () => { if (active === clip) stop(); };
+      clip.addEventListener("ended", finish);
+      clip.addEventListener("error", finish);
+      clip.addEventListener("timeupdate", () => {
+        const quality = clip.getVideoPlaybackQuality?.();
+        if (quality?.totalVideoFrames >= 26 && quality.droppedVideoFrames > quality.totalVideoFrames / 3) finish();
+      });
+      const drawing = image.closest(".model-drawing");
+      drawing.append(clip);
+      clip.src = image.dataset.turn;
+      timer = setTimeout(finish, 5000);
+      clip.requestVideoFrameCallback(() => {
+        if (active !== clip) return;
+        drawing.classList.add("turning");
+        clearTimeout(timer);
+        timer = setTimeout(finish, 4600);
+      });
+      clip.play().catch(finish);
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= .25;
+      update();
+    }, { threshold: .25 });
+    observer.observe(gallery);
+    document.addEventListener("visibilitychange", update);
+    motion.addEventListener("change", update);
+    if (!ready) window.addEventListener("load", () => { ready = true; update(); }, { once: true });
+    gallery.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse" && !active && played) {
+        played = false;
+        update();
+      }
+    });
+    return (model) => {
+      stop();
+      selected = model;
+      played = false;
+      const image = model.querySelector("img[data-turn]");
+      if (image && !image.complete) image.addEventListener("load", update, { once: true });
+      update();
+    };
+  }
+
+  // Keep the links but retire prices if scheduled refreshes stop.
+  function checkPriceDate() {
+    const date = document.querySelector("time[data-price-date]");
+    if (!date) return;
+    const checked = Date.parse(date.dateTime + "T00:00:00-03:00");
+    const age = Date.now() - checked;
+    if (age >= 0 && age < 3 * 86400000 && document.querySelector(".price:not([hidden])")) return;
+    document.querySelectorAll(".price, .price-note").forEach((item) => { item.hidden = true; });
   }
 
   function initTracking() {
@@ -515,7 +654,8 @@
 
   function trackWhatsappHandoff(link) {
     trackConversion("whatsapp_click", {
-      cta_location: link?.dataset.analyticsLocation || (link ? getLinkLocation(link) : "contact_form"),
+      cta_location: link?.matches(".nav .whatsapp-float") && window.matchMedia("(max-width: 1240px)").matches
+        ? "header_whatsapp" : link?.dataset.analyticsLocation || (link ? getLinkLocation(link) : "contact_form"),
       cta_text: link?.dataset.analyticsLabel || "whatsapp",
       service_interest: link?.dataset.analyticsService || document.body.dataset.page || "general",
       conversion_type: "whatsapp",
@@ -525,7 +665,7 @@
   }
 
   function getNavigationContext(destination) {
-    const anchors = { "#preguntas": "faq", "#resenas": "reviews", "#presupuesto": "quote_form", "#contenido": "content" };
+    const anchors = { "#servicios": "services", "#como-pedir": "process", "#datos-para-cotizar": "quote_requirements", "#preguntas": "faq", "#resenas": "reviews", "#presupuesto": "quote_form", "#contenido": "content" };
     if (anchors[destination.hash]) return { target: anchors[destination.hash] };
     if (["/calculadora", "/en/3d-printing-cost-calculator", "/pt/calculadora-de-custos-de-impressao-3d", "/ru/kalkulyator-stoimosti-3d-pechati"].includes(normalizePath(destination.pathname))) {
       return { target: "calculadora" };
@@ -552,6 +692,7 @@
     }
     setClarityTag("page_type", document.body.dataset.page === "home" ? "homepage" : document.body.dataset.page || "page");
     setClarityTag("page_audience", getPageAudience());
+    if (getPageAudience() === "commercial") setClarityTag("site_version", "catalogo_202612");
     setClarityTag("language", siteLocale);
     setClarityTag("traffic_context", trafficContext);
   }
@@ -582,9 +723,9 @@
         observer.unobserve(entry.target);
       });
     }, { threshold: [0.6], rootMargin: "0px 0px -10% 0px" });
-    document.querySelectorAll("main > section").forEach((section, index) => {
-      const name = (analyticsToken(section.dataset.analyticsSection) || `section_${index + 1}`).toLowerCase().replaceAll("-", "_");
-      const target = section.querySelector(".section-heading, h2") || section;
+    document.querySelectorAll("main > section, main section[data-analytics-section]").forEach((section, index) => {
+      const name = (analyticsToken(section.dataset.analyticsSection) || `section_${index + 1}`).toLowerCase().replace(/-/g, "_");
+      const target = section.querySelector(".section-heading, h1, h2") || section;
       sections.set(target, name);
       observer.observe(target);
     });
@@ -818,14 +959,20 @@
       });
     }
     const submitButtons = [...form.querySelectorAll('button[type="submit"]')];
-    submitButtons.forEach((button) => { button.disabled = false; });
+    let clickedSubmitter;
+    submitButtons.forEach((button) => {
+      button.disabled = false;
+      // Older WebKit has no SubmitEvent.submitter and may not focus buttons.
+      button.addEventListener("click", () => { clickedSubmitter = button; });
+    });
 
     const emailInput = form.querySelector('input[name="email"]');
     const emailButton = form.querySelector('button[type="submit"][value="email"]');
     emailInput?.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" || event.isComposing || !emailButton || emailButton.disabled) return;
       event.preventDefault();
-      form.requestSubmit(emailButton);
+      if (form.requestSubmit) form.requestSubmit(emailButton);
+      else emailButton.click();
     });
 
     // The fallback builds the latest message at click time, so edits cannot make it stale.
@@ -864,7 +1011,8 @@
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       markFormStarted();
-      const submitButton = event.submitter || form.querySelector('button[type="submit"]');
+      const submitButton = event.submitter || clickedSubmitter || submitButtons[0];
+      clickedSubmitter = null;
       const channel = submitButton?.value === "email" || !isQuoteForm ? "email" : "whatsapp";
       if (!validateFields(channel)) return;
       const formData = new FormData(form);
@@ -947,7 +1095,12 @@
       } finally {
         window.clearTimeout(timeout);
         form.removeAttribute("aria-busy");
-        submitButtons.forEach((button) => { button.disabled = false; });
+        let clickedSubmitter;
+    submitButtons.forEach((button) => {
+      button.disabled = false;
+      // Older WebKit has no SubmitEvent.submitter and may not focus buttons.
+      button.addEventListener("click", () => { clickedSubmitter = button; });
+    });
         showStatus(resultMessage, true);
       }
     });
@@ -957,7 +1110,7 @@
     const content = localeConfig.contact;
     const project = form.querySelector('select[name="project"]');
     const values = [
-      formData.get("name"),
+      channel === "email" ? formData.get("name") : null,
       project?.selectedOptions[0]?.textContent,
       formData.get("quantity"),
       formData.get("details"),
@@ -1018,6 +1171,86 @@
     return analyticsHosts.has(window.location.hostname);
   }
 
+  function initGA4() {
+    if (ga4Initialized || !analyticsEnabled() || !/^G-[A-Z0-9]{10}$/.test(GA4_MEASUREMENT_ID)) return;
+    ga4Initialized = true;
+    try {
+      ga4PageContext = getGA4PageContext();
+      window.dataLayer = window.dataLayer || [];
+      if (typeof window.gtag !== "function") {
+        window.gtag = function () { window.dataLayer.push(arguments); };
+      }
+      window.gtag("js", new Date());
+      window.gtag("set", ga4PageContext);
+      // One config sends the initial page_view; no additional manual page_view.
+      window.gtag("config", GA4_MEASUREMENT_ID);
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}`;
+      script.onerror = () => { ga4Active = false; };
+      document.head.appendChild(script);
+      ga4Active = true;
+    } catch (error) {
+      ga4Active = false;
+      // A blocked tag, unavailable queue or loader error must not affect the site.
+    }
+  }
+
+  function getGA4PageContext() {
+    const page = document.body.dataset.page || "home";
+    const calculatorRoutes = { es: "/calculadora/", en: "/en/3d-printing-cost-calculator/", pt: "/pt/calculadora-de-custos-de-impressao-3d/", ru: "/ru/kalkulyator-stoimosti-3d-pechati/" };
+    const notFoundRoute = siteLocale === "es" ? "/404.html" : `/${siteLocale}/404.html`;
+    const route = localeConfig.routes[page] || (page === "calculator" ? calculatorRoutes[siteLocale] : page === "notFound" ? notFoundRoute : localeConfig.routes.home);
+    let pageLocation = new URL(route, window.location.origin).href;
+    try {
+      const href = document.querySelector('link[rel="canonical"]')?.href;
+      if (href) {
+        const canonical = new URL(href, window.location.origin);
+        if (canonical.origin === window.location.origin) {
+          pageLocation = `${canonical.origin}${canonical.pathname}`;
+        }
+      }
+    } catch (error) {}
+    let pageReferrer = "";
+    try {
+      const referrer = new URL(document.referrer);
+      if (["http:", "https:"].includes(referrer.protocol)) pageReferrer = referrer.origin;
+    } catch (error) {}
+    const debug = new URLSearchParams(window.location.search).get("analytics_debug") === "1";
+    return {
+      page_location: pageLocation,
+      page_referrer: pageReferrer,
+      page_type: page === "home" ? "homepage" : analyticsToken(page) || "page",
+      page_audience: getPageAudience(),
+      site_language: siteLocale,
+      ...(debug ? { debug_mode: true } : {}),
+    };
+  }
+
+  function sendGA4Event(eventName, context) {
+    if (!ga4Active || !analyticsEnabled() || typeof window.gtag !== "function") return;
+    const resourceEvents = new Set(["calculator_use", "calculator_reset"]);
+    const commercialEvents = new Set(["whatsapp_click", "store_click", "quote_form_start", "quote_form_error", "quote_whatsapp_prepare", "quote_email_attempt", "quote_form_submit"]);
+    const audience = getPageAudience();
+    if (resourceEvents.has(eventName) ? audience !== "printer_resource" : !commercialEvents.has(eventName) || audience !== "commercial") return;
+    const params = {
+      ...ga4PageContext,
+      page_audience: audience,
+      send_to: GA4_MEASUREMENT_ID,
+    };
+    // Only categorical metadata is forwarded; legacy aliases remain Clarity-only.
+    const keys = ["service_interest", "channel", "outcome", "interaction_type", "project_type", "form_field", "error_reason", "currency"];
+    for (const key of keys) {
+      const token = analyticsToken(context[key]);
+      if (token) params[key] = token;
+    }
+    const location = analyticsToken(context.cta_location || context.store_location || context.location);
+    const id = analyticsToken(context.cta_text);
+    if (location) params.cta_location = location;
+    if (id) params.cta_id = id;
+    try { window.gtag("event", eventName, params); } catch (error) {}
+  }
+
   function analyticsToken(value) {
     return typeof value === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(value) ? value : undefined;
   }
@@ -1045,11 +1278,7 @@
       const token = analyticsToken(value);
       if (allowedKeys.has(key) && token) context[key] = token;
     }
-    // Keep existing optional adapters; no GA script or measurement ID is fabricated.
-    try {
-      if (typeof window.gtag === "function") window.gtag("event", eventName, context);
-      else window.dataLayer?.push({ event: eventName, ...context });
-    } catch (error) {}
+    sendGA4Event(eventName, context);
     Object.entries(context).forEach(([key, value]) => setClarityTag(key, value));
     try { if (typeof window.clarity === "function") window.clarity("event", eventName); } catch (error) {}
   }

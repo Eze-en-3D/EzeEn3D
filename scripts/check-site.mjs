@@ -1,7 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { BASE_URL, locales, pages, urlFor } from "./i18n-data.mjs";
+import { BASE_URL, lampProducts, locales, pages, urlFor } from "./i18n-data.mjs";
+import { lampPrices, formatPrice } from "./lamp-prices.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const origin = new URL(BASE_URL).origin;
@@ -48,13 +49,24 @@ for (const [file, document] of documents) {
     const headings = document.tags.filter((tag) => tag.name === "h1").length;
     if (headings !== 1) fail(file, `se esperaba un H1; hay ${headings}`);
     checkLocalization(file, document, pageInfo);
+    checkStoreNavigation(file, document, pageInfo);
+    if (pageInfo.pageKey === "home") {
+      const images = document.tags.filter(tag => tag.name === "img" && hasAncestorClass(tag, "model-drawing"));
+      if (images.length !== 3 || images.some(tag => !tag.attrs.alt ||
+          !tag.attrs["data-turn"] || tag.attrs["data-turn"] !== tag.attrs.src?.replace(/\.png$/, "-giro.mp4"))) {
+        fail(file, "Verificar los tres modelos, sus imágenes de respaldo y sus giros");
+      }
+    }
+    if (["home", "shop"].includes(pageInfo.pageKey)) {
+      checkLampPrices(file, document, pageInfo.pageKey);
+    }
   } else if (document.tags.some((tag) => tag.name === "html")) {
     fail(file, "página HTML sin registrar en scripts/i18n-data.mjs");
   }
 
   checkStructuredData(file, document, pageInfo);
   for (const tag of document.tags) {
-    for (const attribute of ["href", "xlink:href", "src", "poster", "action", "formaction"]) {
+    for (const attribute of ["href", "xlink:href", "src", "poster", "action", "formaction", "data-turn"]) {
       if (tag.attrs[attribute]) await checkReference(file, tag.attrs[attribute], attribute);
     }
     if (tag.name === "object" && tag.attrs.data) await checkReference(file, tag.attrs.data, "data");
@@ -232,6 +244,20 @@ function checkLocalization(file, document, { pageKey, page, locale }) {
   }
 }
 
+function checkStoreNavigation(file, document, { pageKey, locale }) {
+  const links = document.tags.filter((tag) => tag.name === "a" && !tag.attrs.hreflang);
+  const header = links.filter((tag) => hasClass(tag, "nav-action") && hasAncestorClass(tag, "site-header"));
+  const destination = pageKey === "calculator" ? "#como-usarla" : "https://ezeen3d.mitiendanube.com/";
+  if (header.length !== 1 || header[0].attrs.href !== destination || header[0].attrs["aria-current"]) {
+    fail(file, `El botón del encabezado debe apuntar a ${destination}`);
+  }
+  const local = links.filter((tag) => tag.attrs.href === pages.shop.routes[locale]);
+  if (local.length !== (pageKey === "home" ? 2 : 1) || !local.some((tag) => hasAncestorClass(tag, "site-footer")) ||
+      (pageKey === "home" && !local.some((tag) => hasAncestorClass(tag, "collection-heading")))) {
+    fail(file, "Conservar los accesos a la tienda local en el pie y en la colección de la portada");
+  }
+}
+
 function checkStructuredData(file, document, pageInfo) {
   const scripts = document.tags.filter((tag) => tag.name === "script" && tag.attrs.type === "application/ld+json");
   if (pageInfo && !pageInfo.page.noindex && !scripts.length) fail(file, "falta JSON-LD en la página indexable");
@@ -283,6 +309,30 @@ function structuredText(value) {
   const html = value.replace(/<\/(?:p|div|li)\s*>/gi, " ");
   const wrapper = parseHtml(`<div>${html}</div>`).tags[0];
   return normalizedText(wrapper.textContent);
+}
+
+function checkLampPrices(file, document, pageKey) {
+  const date = document.tags.find((tag) => tag.name === "time" && "data-price-date" in tag.attrs);
+  if (date?.attrs.datetime !== lampPrices.date) fail(file, "Falta la fecha de referencia de los precios o no coincide");
+  const cards = document.tags.filter((tag) => hasClass(tag, pageKey === "home" ? "featured-product" : "product-card"));
+  const expected = new Set(pageKey === "home" ? ["kumo", "aria", "amanita", "orbita"] : Object.keys(lampProducts));
+  for (const card of cards) {
+    const children = document.tags.filter((tag) => isDescendant(tag, card));
+    const model = children.find((tag) => tag.name === "img")?.attrs.src?.match(/-3d-([a-z]+)\.webp$/)?.[1];
+    if (!expected.delete(model)) {
+      fail(file, `Modelo desconocido o repetido: ${model}`);
+      continue;
+    }
+    const prices = children.filter((tag) => hasClass(tag, "price"));
+    const price = lampPrices.ars[model];
+    if (prices.length !== 1 || prices[0].attrs["data-price"] !== model ||
+        ("hidden" in prices[0].attrs) !== (price === null) || prices[0].textContent !== formatPrice(price)) {
+      fail(file, `Precio ausente o incorrecto para ${model || "lámpara sin identificar"}`);
+    }
+    const links = [card, ...children].filter((tag) => tag.name === "a");
+    if (!links.length || links.some((tag) => tag.attrs.href !== lampProducts[model])) fail(file, `Verificar el enlace de compra de ${model}`);
+  }
+  if (expected.size) fail(file, `Faltan productos: ${[...expected].join(", ")}`);
 }
 
 function checkHomeFaq(file, document, nodes) {
