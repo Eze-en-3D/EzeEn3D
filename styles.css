@@ -170,7 +170,7 @@ a.rating-summary:hover > span:last-child { color: var(--ink); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .model-drawing.turning video { opacity: 1; }
-  .model-drawing.turning img { visibility: hidden; }
+  .model-drawing.turning img { opacity: 0; }
   .model-drawing .dimension { transition: opacity .16s; }
   .model-drawing.turning .dimension { opacity: 0; }
 }
@@ -226,7 +226,7 @@ a.rating-summary:hover > span:last-child { color: var(--ink); }
 }
 .model-controls button:hover { background: var(--ink); border-color: var(--ink); color: white; }
 @media (prefers-reduced-motion: no-preference) {
-  .model:not([hidden]) img { animation: appear .25s ease-out; }
+  .model:not([hidden]) picture { animation: appear .25s ease-out; }
   @keyframes appear { from { opacity: .6; transform: translateY(5px); } }
 }
 

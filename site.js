@@ -494,88 +494,156 @@
     });
   }
 
-  // The image is the permanent content. Only enhance the visible model, once
-  // the page has loaded and the device can decode the short, silent turn.
+  // Each clip stores 49 evenly spaced views, with the still image at the center.
+  // Move the playhead only in response to input. Never play the clip on a timer.
   function modelMotion(gallery) {
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
     const network = navigator.connection;
-    const video = document.createElement("video");
-    if (!motion.addEventListener || !video.requestVideoFrameCallback || !video.canPlayType('video/mp4; codecs="avc1.64001F"') ||
-        !("IntersectionObserver" in window) || navigator.hardwareConcurrency < 4 || navigator.deviceMemory < 4 ||
-        network?.saveData || /2g|3g/.test(network?.effectiveType) || network?.downlink < 3) return () => {};
+    const probe = document.createElement("video");
+    if (!motion.addEventListener || !probe.requestVideoFrameCallback || !probe.canPlayType('video/mp4; codecs="avc1.64001F"') ||
+        !("IntersectionObserver" in window) || navigator.hardwareConcurrency < 4 || navigator.deviceMemory < 4) return () => {};
 
-    let selected, active, timer;
-    let visible = false;
+    const center = 24;
+    const fps = 30;
+    let touch = window.matchMedia("(hover: none), (pointer: coarse)").matches;
     let ready = document.readyState === "complete";
-    let played = false;
-    function stop() {
-      clearTimeout(timer);
-      if (!active) return;
-      const clip = active;
-      active = null;
-      clip.parentElement.classList.remove("turning");
-      clip.pause();
-      clip.remove();
-      clip.removeAttribute("src");
-      clip.load();
+    let visible = false;
+    let image, drawing, clip, download, pointer, startY, stalled, request;
+    let position = 0, goal = 0, previous = 0, lastSeek = 0, slowSeeks = 0;
+    let failed = false;
+
+    function release() {
+      cancelAnimationFrame(request);
+      clearTimeout(stalled);
+      request = position = goal = previous = lastSeek = 0;
+      if (!clip) return;
+      drawing.classList.remove("turning");
+      const old = clip;
+      clip = null;
+      download.abort();
+      if (old.src) URL.revokeObjectURL(old.src);
+      old.remove();
+      old.removeAttribute("src");
+      old.load();
     }
-    function update() {
-      if (!ready || !visible || document.hidden || !motion.matches) return stop();
-      if (active || played) return;
-      clearTimeout(timer);
-      timer = setTimeout(play, 350);
+
+    function queue() {
+      if (!request) request = requestAnimationFrame(render);
     }
-    function play() {
-      const image = selected.querySelector("img[data-turn]");
-      if (!image?.naturalWidth) return;
-      played = true;
-      const clip = document.createElement("video");
-      active = clip;
-      clip.muted = true;
-      clip.playsInline = true;
-      clip.disablePictureInPicture = true;
-      clip.setAttribute("aria-hidden", "true");
-      const finish = () => { if (active === clip) stop(); };
-      clip.addEventListener("ended", finish);
-      clip.addEventListener("error", finish);
-      clip.addEventListener("timeupdate", () => {
-        const quality = clip.getVideoPlaybackQuality?.();
-        if (quality?.totalVideoFrames >= 26 && quality.droppedVideoFrames > quality.totalVideoFrames / 3) finish();
+
+    async function prepare() {
+      const video = document.createElement("video");
+      clip = video;
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = "auto";
+      video.disablePictureInPicture = true;
+      video.setAttribute("aria-hidden", "true");
+      function fallback() {
+        if (clip !== video) return;
+        failed = true;
+        release();
+      }
+      video.addEventListener("error", fallback);
+      video.addEventListener("loadedmetadata", () => {
+        if (clip !== video) return;
+        if (Math.abs(video.duration * fps - (2 * center + 1)) > .5) return fallback();
+        clearTimeout(stalled);
+        queue();
       });
-      const drawing = image.closest(".model-drawing");
-      drawing.append(clip);
-      clip.src = image.dataset.turn;
-      timer = setTimeout(finish, 5000);
-      clip.requestVideoFrameCallback(() => {
-        if (active !== clip) return;
-        drawing.classList.add("turning");
-        clearTimeout(timer);
-        timer = setTimeout(finish, 4600);
+      video.addEventListener("seeked", () => {
+        if (clip !== video) return;
+        clearTimeout(stalled);
+        slowSeeks = performance.now() - lastSeek > 120 ? slowSeeks + 1 : 0;
+        lastSeek = 0;
+        if (slowSeeks >= 3 || video.readyState < 2) return fallback();
+        drawing.classList.toggle("turning", position !== 0 || goal !== 0);
+        if (position !== goal) queue();
       });
-      clip.play().catch(finish);
+      drawing.append(video);
+      stalled = setTimeout(fallback, 4500);
+      // One small, seekable source even when the server ignores Range requests.
+      download = new AbortController();
+      try {
+        const response = await fetch(image.dataset.turn, { signal: download.signal });
+        if (!response.ok) return fallback();
+        const file = await response.blob();
+        if (clip === video) video.src = URL.createObjectURL(file);
+      } catch {
+        fallback();
+      }
+    }
+
+    // Seek once per repaint at most. While the decoder is busy, keep only
+    // the latest target so a quick reversal never queues a series of old views.
+    function render(now) {
+      request = 0;
+      if (!ready || !visible || !image?.naturalWidth || document.hidden || failed || !motion.matches ||
+          network?.saveData || /2g|3g/.test(network?.effectiveType) || network?.downlink < 3) return release();
+      const box = drawing.getBoundingClientRect();
+      let amount = 0;
+      if (pointer && pointer.y >= box.top && pointer.y <= box.bottom) {
+        const x = (pointer.x - box.left) / box.width - .5;
+        const y = (pointer.y - box.top) / box.height - .5;
+        amount = -2.25 * x + .55 * y;
+      } else if (touch) {
+        amount = (window.scrollY - startY) / box.height;
+      }
+      goal = Math.round(center * Math.max(-1, Math.min(1, amount)));
+      if (!clip) {
+        if (goal) prepare();
+        return;
+      }
+      if (!clip.readyState || lastSeek) return;
+      if (position === goal) {
+        if (!goal) drawing.classList.remove("turning");
+        return;
+      }
+      const elapsed = Math.max(8, Math.min(40, now - previous));
+      previous = now;
+      const delta = goal - position;
+      const step = Math.max(1, Math.round(Math.abs(delta) * (1 - Math.exp(-elapsed / 75))));
+      position += Math.sign(delta) * Math.min(5, step);
+      lastSeek = performance.now();
+      stalled = setTimeout(() => { failed = true; release(); }, 1800);
+      clip.currentTime = (center + position + .25) / fps;
     }
 
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.intersectionRatio >= .25;
-      update();
-    }, { threshold: .25 });
-    observer.observe(gallery);
-    document.addEventListener("visibilitychange", update);
-    motion.addEventListener("change", update);
-    if (!ready) window.addEventListener("load", () => { ready = true; update(); }, { once: true });
-    gallery.addEventListener("pointerenter", (event) => {
-      if (event.pointerType === "mouse" && !active && played) {
-        played = false;
-        update();
-      }
+      visible = entry.isIntersecting;
+      if (visible) queue();
+      else release();
     });
+    observer.observe(gallery);
+    gallery.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+      touch = false;
+      pointer = { x: event.clientX, y: event.clientY };
+      queue();
+    });
+    gallery.addEventListener("pointerleave", () => { pointer = null; queue(); });
+    window.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "touch") {
+        touch = true;
+        pointer = null;
+      }
+    }, { passive: true });
+    window.addEventListener("scroll", () => {
+      if (visible && (touch || pointer)) queue();
+    }, { passive: true });
+    document.addEventListener("visibilitychange", () => document.hidden ? release() : queue());
+    motion.addEventListener("change", queue);
+    network?.addEventListener?.("change", queue);
+    if (!ready) window.addEventListener("load", () => { ready = true; queue(); }, { once: true });
     return (model) => {
-      stop();
-      selected = model;
-      played = false;
-      const image = model.querySelector("img[data-turn]");
-      if (image && !image.complete) image.addEventListener("load", update, { once: true });
-      update();
+      release();
+      image = model.querySelector("img[data-turn]");
+      drawing = model.querySelector(".model-drawing");
+      pointer = null;
+      startY = window.scrollY;
+      failed = false;
+      slowSeeks = 0;
+      if (image && !image.complete) image.addEventListener("load", queue, { once: true });
     };
   }
 

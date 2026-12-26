@@ -53,7 +53,7 @@ for (const [file, document] of documents) {
     if (pageInfo.pageKey === "home") {
       const images = document.tags.filter(tag => tag.name === "img" && hasAncestorClass(tag, "model-drawing"));
       if (images.length !== 3 || images.some(tag => !tag.attrs.alt ||
-          !tag.attrs["data-turn"] || tag.attrs["data-turn"] !== tag.attrs.src?.replace(/\.png$/, "-giro.mp4"))) {
+          !tag.attrs["data-turn"] || tag.attrs["data-turn"] !== tag.attrs.src?.replace(/\.png$/, "-interactivo.mp4"))) {
         fail(file, "Verificar los tres modelos, sus imágenes de respaldo y sus giros");
       }
     }
