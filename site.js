@@ -464,13 +464,11 @@
     const controls = gallery.querySelector(".model-controls");
     if (models.length < 2 || !controls) return;
     let current = 0;
-    const turnModel = modelMotion(gallery);
-    turnModel(models[current]);
     function changeModel(step) {
       models[current].hidden = true;
       current = (current + step + models.length) % models.length;
       models[current].hidden = false;
-      turnModel(models[current]);
+      gallery.dispatchEvent(new Event("modelchange"));
     }
     controls.hidden = false;
     const [previous, next] = controls.querySelectorAll("button");
@@ -492,145 +490,6 @@
         changeModel(dx < 0 ? 1 : -1);
       }
     });
-  }
-
-  // Each clip is a set of 49 views. Scroll selects a frame, never playback.
-  function modelMotion(gallery) {
-    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
-    const network = navigator.connection;
-    const probe = document.createElement("video");
-    if (!motion.addEventListener || !probe.requestVideoFrameCallback || !probe.canPlayType('video/mp4; codecs="avc1.64001F"') ||
-        !window.IntersectionObserver || !window.ResizeObserver || navigator.hardwareConcurrency < 4 || navigator.deviceMemory < 4) return () => {};
-
-    const center = 24;
-    const fps = 30;
-    let image, drawing, startY, clip, download, stalled;
-    let height = 0, request = 0, frame = 0, target = 0;
-    let lastSeek = 0, slowSeeks = 0;
-    let visible = false;
-    let failed = false;
-
-    function release() {
-      cancelAnimationFrame(request);
-      clearTimeout(stalled);
-      request = frame = target = lastSeek = slowSeeks = 0;
-      if (!clip) return;
-      drawing.classList.remove("turning");
-      const old = clip;
-      clip = null;
-      download.abort();
-      if (old.src) URL.revokeObjectURL(old.src);
-      old.remove();
-      old.removeAttribute("src");
-      old.load();
-    }
-
-    function queue() {
-      if (!request) request = requestAnimationFrame(render);
-    }
-
-    async function prepare() {
-      const video = document.createElement("video");
-      clip = video;
-      video.muted = true;
-      video.playsInline = true;
-      video.preload = "auto";
-      video.disablePictureInPicture = true;
-      video.setAttribute("aria-hidden", "true");
-      function fallback() {
-        if (clip !== video) return;
-        failed = true;
-        syncScrollListener();
-      }
-      // Keep the picture visible until the first requested frame is composited.
-      let painted = false;
-      video.requestVideoFrameCallback(function reveal(_, { mediaTime }) {
-        if (video !== clip) return;
-        if (!frame || (!mediaTime && frame !== -center)) {
-          video.requestVideoFrameCallback(reveal);
-          return;
-        }
-        painted = true;
-        if (target) drawing.classList.add("turning");
-      });
-      video.addEventListener("error", fallback);
-      video.addEventListener("loadedmetadata", () => {
-        if (clip !== video) return;
-        if (Math.abs(video.duration * fps - (2 * center + 1)) > .5) return fallback();
-        clearTimeout(stalled);
-        queue();
-      });
-      video.addEventListener("seeked", () => {
-        if (clip !== video) return;
-        clearTimeout(stalled);
-        slowSeeks = performance.now() - lastSeek > 120 ? slowSeeks + 1 : 0;
-        lastSeek = 0;
-        if (slowSeeks >= 3 || video.readyState < 2) return fallback();
-        if (painted) drawing.classList.toggle("turning", frame !== 0 && target !== 0);
-        if (target !== frame) queue();
-      });
-      drawing.append(video);
-      stalled = setTimeout(fallback, 4500);
-      // A single, seekable download even on servers that ignore Range requests.
-      download = new AbortController();
-      try {
-        const response = await fetch(image.dataset.turn, { signal: download.signal });
-        if (!response.ok) return fallback();
-        const file = await response.blob();
-        if (clip === video) video.src = URL.createObjectURL(file);
-      } catch {
-        fallback();
-      }
-    }
-
-    // Skip repeated frames and jump straight to the latest scroll position.
-    // The resize observer keeps layout reads out of the scroll handler.
-    function render() {
-      request = 0;
-      if (!height || !image?.naturalWidth) return;
-      const progress = (Math.max(0, window.scrollY) - startY) / height;
-      target = Math.round(center * Math.max(-1, Math.min(1, progress)));
-      if (!clip) {
-        if (target) prepare();
-        return;
-      }
-      if (!clip.readyState || lastSeek || frame === target) return;
-      frame = target;
-      lastSeek = performance.now();
-      stalled = setTimeout(() => { failed = true; syncScrollListener(); }, 1800);
-      clip.currentTime = (center + frame + .25) / fps;
-    }
-
-    function syncScrollListener() {
-      const limited = network?.saveData || /2g|3g/.test(network?.effectiveType) || network?.downlink < 3;
-      if (visible && !document.hidden && motion.matches && !limited && !failed) {
-        window.addEventListener("scroll", queue, { passive: true });
-      } else {
-        window.removeEventListener("scroll", queue);
-        release();
-      }
-    }
-
-    const size = new ResizeObserver(([entry]) => { height = entry.contentRect.height; });
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      syncScrollListener();
-    });
-    observer.observe(gallery);
-    document.addEventListener("visibilitychange", syncScrollListener);
-    motion.addEventListener("change", syncScrollListener);
-    network?.addEventListener?.("change", syncScrollListener);
-    return (model) => {
-      release();
-      size.disconnect();
-      image = model.querySelector("img[data-turn]");
-      drawing = model.querySelector(".model-drawing");
-      height = 0;
-      startY = Math.max(0, window.scrollY);
-      failed = false;
-      size.observe(drawing);
-      syncScrollListener();
-    };
   }
 
   // Keep the links but retire prices if scheduled refreshes stop.

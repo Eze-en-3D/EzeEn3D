@@ -149,31 +149,14 @@ a.rating-summary:hover > span:last-child { color: var(--ink); }
 .review-stars { color: #e98700; font: 1.16rem/1 Arial, sans-serif; letter-spacing: .06em; }
 .model-gallery { position: relative; touch-action: pan-y pinch-zoom; margin-inline: auto; width: 100%; }
 .model-drawing { width: 92%; margin: -3% auto 3.6%; position: relative; }
-/* Soft clear space behind the moving part keeps grid dots off its surface. */
-.model-drawing::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(closest-side, var(--paper) 92%, transparent);
-  z-index: -1;
-}
-.model:nth-child(2) .model-drawing::before { inset: 0 13%; transform: rotate(13deg); }
-.model:nth-child(3) .model-drawing::before { inset: 23% -2%; transform: rotate(-27deg); }
-.model-drawing video {
+.model-drawing canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  mix-blend-mode: multiply;
-  opacity: 0;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .model-drawing.turning video { opacity: 1; }
-  .model-drawing.turning img { opacity: 0; }
-  .model-drawing .dimension { transition: opacity .16s; }
-  .model-drawing.turning .dimension { opacity: 0; }
-}
+.model-drawing.rendered img { opacity: 0; }
 .model-drawing picture, .service-drawing picture { display: block; }
 .model-drawing img, .service-drawing img { user-select: none; -webkit-user-drag: none; }
 .model-drawing::after, .service-drawing::after {

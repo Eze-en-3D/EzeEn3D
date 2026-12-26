@@ -17,7 +17,11 @@ import {
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(scriptDirectory, "..");
 const assetVersions = Object.fromEntries(
-  ["styles.css", "site.js", "logo.png", "logo-256.png", "public/favicon/favicon-96x96.png", "public/favicon/favicon.ico", "public/favicon/apple-touch-icon.png", "public/favicon/site.webmanifest"].map((asset) => [
+  [
+    "styles.css", "site.js", "logo.png", "logo-256.png",
+    "public/modelos/visor.js", "public/modelos/engranaje.mesh", "public/modelos/florero.mesh", "public/modelos/llavero.mesh",
+    "public/favicon/favicon-96x96.png", "public/favicon/favicon.ico", "public/favicon/apple-touch-icon.png", "public/favicon/site.webmanifest",
+  ].map((asset) => [
     asset,
     createHash("sha256").update(fs.readFileSync(path.join(root, asset))).digest("hex").slice(0, 12),
   ]),
@@ -255,8 +259,8 @@ function improveSharedMarkup(html) {
   html = html.replace(/<main\b[^>]*>/i, (tag) =>
     /\btabindex=/.test(tag) ? tag : tag.replace(/>$/, ' tabindex="-1">'),
   );
-  // Version restored brand assets as well, so browsers drop the replaced icons.
-  html = html.replace(/\b(href|src|content)="((?:https:\/\/ezeen3d\.com\.ar)?\/(?!\/)[^"\s]*)"/g, (attribute, name, value) => {
+  // Keep versioned scripts, models and brand assets in sync across languages.
+  html = html.replace(/\b(href|src|content|data-turn)="((?:https:\/\/ezeen3d\.com\.ar)?\/(?!\/)[^"\s]*)"/g, (attribute, name, value) => {
     const url = new URL(value.replaceAll("&amp;", "&"), BASE_URL);
     const version = assetVersions[url.pathname.slice(1)];
     if (!version) return attribute;

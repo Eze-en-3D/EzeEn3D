@@ -52,8 +52,10 @@ for (const [file, document] of documents) {
     checkStoreNavigation(file, document, pageInfo);
     if (pageInfo.pageKey === "home") {
       const images = document.tags.filter(tag => tag.name === "img" && hasAncestorClass(tag, "model-drawing"));
-      if (images.length !== 3 || images.some(tag => !tag.attrs.alt ||
-          !tag.attrs["data-turn"] || tag.attrs["data-turn"] !== tag.attrs.src?.replace(/\.png$/, "-interactivo.mp4"))) {
+      const viewer = document.tags.some(tag => tag.name === "script" && tag.attrs.type === "module" &&
+        hasLocalPath(tag.attrs.src, "/public/modelos/visor.js"));
+      if (!viewer || images.length !== 3 || images.some(tag => !tag.attrs.alt ||
+          !hasLocalPath(tag.attrs["data-turn"], tag.attrs.src?.replace(/\.png$/, ".mesh")))) {
         fail(file, "Verificar los tres modelos, sus imágenes de respaldo y sus giros");
       }
     }
