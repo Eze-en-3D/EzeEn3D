@@ -494,28 +494,26 @@
     });
   }
 
-  // Each clip stores 49 evenly spaced views, with the still image at the center.
-  // Move the playhead only in response to input. Never play the clip on a timer.
+  // Each clip is a set of 49 views. Scroll selects a frame, never playback.
   function modelMotion(gallery) {
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
     const network = navigator.connection;
     const probe = document.createElement("video");
     if (!motion.addEventListener || !probe.requestVideoFrameCallback || !probe.canPlayType('video/mp4; codecs="avc1.64001F"') ||
-        !("IntersectionObserver" in window) || navigator.hardwareConcurrency < 4 || navigator.deviceMemory < 4) return () => {};
+        !window.IntersectionObserver || !window.ResizeObserver || navigator.hardwareConcurrency < 4 || navigator.deviceMemory < 4) return () => {};
 
     const center = 24;
     const fps = 30;
-    let touch = window.matchMedia("(hover: none), (pointer: coarse)").matches;
-    let ready = document.readyState === "complete";
+    let image, drawing, startY, clip, download, stalled;
+    let height = 0, request = 0, frame = 0, target = 0;
+    let lastSeek = 0, slowSeeks = 0;
     let visible = false;
-    let image, drawing, clip, download, pointer, startY, stalled, request;
-    let position = 0, goal = 0, previous = 0, lastSeek = 0, slowSeeks = 0;
     let failed = false;
 
     function release() {
       cancelAnimationFrame(request);
       clearTimeout(stalled);
-      request = position = goal = previous = lastSeek = 0;
+      request = frame = target = lastSeek = slowSeeks = 0;
       if (!clip) return;
       drawing.classList.remove("turning");
       const old = clip;
@@ -542,8 +540,19 @@
       function fallback() {
         if (clip !== video) return;
         failed = true;
-        release();
+        syncScrollListener();
       }
+      // Keep the picture visible until the first requested frame is composited.
+      let painted = false;
+      video.requestVideoFrameCallback(function reveal(_, { mediaTime }) {
+        if (video !== clip) return;
+        if (!frame || (!mediaTime && frame !== -center)) {
+          video.requestVideoFrameCallback(reveal);
+          return;
+        }
+        painted = true;
+        if (target) drawing.classList.add("turning");
+      });
       video.addEventListener("error", fallback);
       video.addEventListener("loadedmetadata", () => {
         if (clip !== video) return;
@@ -557,12 +566,12 @@
         slowSeeks = performance.now() - lastSeek > 120 ? slowSeeks + 1 : 0;
         lastSeek = 0;
         if (slowSeeks >= 3 || video.readyState < 2) return fallback();
-        drawing.classList.toggle("turning", position !== 0 || goal !== 0);
-        if (position !== goal) queue();
+        if (painted) drawing.classList.toggle("turning", frame !== 0 && target !== 0);
+        if (target !== frame) queue();
       });
       drawing.append(video);
       stalled = setTimeout(fallback, 4500);
-      // One small, seekable source even when the server ignores Range requests.
+      // A single, seekable download even on servers that ignore Range requests.
       download = new AbortController();
       try {
         const response = await fetch(image.dataset.turn, { signal: download.signal });
@@ -574,76 +583,53 @@
       }
     }
 
-    // Seek once per repaint at most. While the decoder is busy, keep only
-    // the latest target so a quick reversal never queues a series of old views.
-    function render(now) {
+    // Skip repeated frames and jump straight to the latest scroll position.
+    // The resize observer keeps layout reads out of the scroll handler.
+    function render() {
       request = 0;
-      if (!ready || !visible || !image?.naturalWidth || document.hidden || failed || !motion.matches ||
-          network?.saveData || /2g|3g/.test(network?.effectiveType) || network?.downlink < 3) return release();
-      const box = drawing.getBoundingClientRect();
-      let amount = 0;
-      if (pointer && pointer.y >= box.top && pointer.y <= box.bottom) {
-        const x = (pointer.x - box.left) / box.width - .5;
-        const y = (pointer.y - box.top) / box.height - .5;
-        amount = -2.25 * x + .55 * y;
-      } else if (touch) {
-        amount = (window.scrollY - startY) / box.height;
-      }
-      goal = Math.round(center * Math.max(-1, Math.min(1, amount)));
+      if (!height || !image?.naturalWidth) return;
+      const progress = (Math.max(0, window.scrollY) - startY) / height;
+      target = Math.round(center * Math.max(-1, Math.min(1, progress)));
       if (!clip) {
-        if (goal) prepare();
+        if (target) prepare();
         return;
       }
-      if (!clip.readyState || lastSeek) return;
-      if (position === goal) {
-        if (!goal) drawing.classList.remove("turning");
-        return;
-      }
-      const elapsed = Math.max(8, Math.min(40, now - previous));
-      previous = now;
-      const delta = goal - position;
-      const step = Math.max(1, Math.round(Math.abs(delta) * (1 - Math.exp(-elapsed / 75))));
-      position += Math.sign(delta) * Math.min(5, step);
+      if (!clip.readyState || lastSeek || frame === target) return;
+      frame = target;
       lastSeek = performance.now();
-      stalled = setTimeout(() => { failed = true; release(); }, 1800);
-      clip.currentTime = (center + position + .25) / fps;
+      stalled = setTimeout(() => { failed = true; syncScrollListener(); }, 1800);
+      clip.currentTime = (center + frame + .25) / fps;
     }
 
+    function syncScrollListener() {
+      const limited = network?.saveData || /2g|3g/.test(network?.effectiveType) || network?.downlink < 3;
+      if (visible && !document.hidden && motion.matches && !limited && !failed) {
+        window.addEventListener("scroll", queue, { passive: true });
+      } else {
+        window.removeEventListener("scroll", queue);
+        release();
+      }
+    }
+
+    const size = new ResizeObserver(([entry]) => { height = entry.contentRect.height; });
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible) queue();
-      else release();
+      syncScrollListener();
     });
     observer.observe(gallery);
-    gallery.addEventListener("pointermove", (event) => {
-      if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
-      touch = false;
-      pointer = { x: event.clientX, y: event.clientY };
-      queue();
-    });
-    gallery.addEventListener("pointerleave", () => { pointer = null; queue(); });
-    window.addEventListener("pointerdown", (event) => {
-      if (event.pointerType === "touch") {
-        touch = true;
-        pointer = null;
-      }
-    }, { passive: true });
-    window.addEventListener("scroll", () => {
-      if (visible && (touch || pointer)) queue();
-    }, { passive: true });
-    document.addEventListener("visibilitychange", () => document.hidden ? release() : queue());
-    motion.addEventListener("change", queue);
-    network?.addEventListener?.("change", queue);
-    if (!ready) window.addEventListener("load", () => { ready = true; queue(); }, { once: true });
+    document.addEventListener("visibilitychange", syncScrollListener);
+    motion.addEventListener("change", syncScrollListener);
+    network?.addEventListener?.("change", syncScrollListener);
     return (model) => {
       release();
+      size.disconnect();
       image = model.querySelector("img[data-turn]");
       drawing = model.querySelector(".model-drawing");
-      pointer = null;
-      startY = window.scrollY;
+      height = 0;
+      startY = Math.max(0, window.scrollY);
       failed = false;
-      slowSeeks = 0;
-      if (image && !image.complete) image.addEventListener("load", queue, { once: true });
+      size.observe(drawing);
+      syncScrollListener();
     };
   }
 

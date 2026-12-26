@@ -225,10 +225,6 @@ a.rating-summary:hover > span:last-child { color: var(--ink); }
   pointer-events: auto;
 }
 .model-controls button:hover { background: var(--ink); border-color: var(--ink); color: white; }
-@media (prefers-reduced-motion: no-preference) {
-  .model:not([hidden]) picture { animation: appear .25s ease-out; }
-  @keyframes appear { from { opacity: .6; transform: translateY(5px); } }
-}
 
 /* Service directory */
 .divided, .contact-grid { display: grid; grid-template-columns: 40% 54%; justify-content: space-between; }
