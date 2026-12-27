@@ -6,10 +6,14 @@
     "build:locales": "node scripts/build-locales.mjs",
     "sync:prices": "node scripts/sync-prices.mjs && npm run build:locales && npm run check",
     "test": "node --test scripts/*.test.mjs",
-    "check": "node scripts/check-site.mjs",
-    "serve": "python3 -m http.server 4173"
+    "check": "node scripts/check-site.mjs && node scripts/build-locales.mjs --check",
+    "serve": "node scripts/serve.mjs",
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "@microsoft/clarity": "^1.0.2"
+  },
+  "devDependencies": {
+    "playwright": "1.61.1"
   }
 }

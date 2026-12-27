@@ -10,6 +10,9 @@ const ignoredDirectories = new Set([".git", "node_modules", "dist"]);
 const errors = new Set();
 const files = await listFiles(root);
 const fileSet = new Set(files);
+if ((await fs.readFile(path.join(root, "CNAME"), "utf8")).trim() !== new URL(BASE_URL).hostname) {
+  fail("CNAME", "el dominio no coincide con el sitio");
+}
 const documents = new Map();
 const svgDocuments = new Map();
 let referenceCount = 0;
