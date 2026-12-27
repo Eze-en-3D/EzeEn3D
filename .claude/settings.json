@@ -18,6 +18,7 @@
       "Edit(/scripts/*.test.mjs)",
       "Edit(/scripts/smoke.mjs)",
       "Edit(/scripts/check-site.mjs)",
+      "Edit(/scripts/site-files.mjs)",
       "Bash(git reset --hard*)",
       "Bash(git reset * --hard*)",
       "Bash(git clean *)",

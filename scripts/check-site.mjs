@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { listSiteFiles } from "./site-files.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { BASE_URL, lampProducts, locales, pages, urlFor } from "./i18n-data.mjs";
@@ -6,9 +7,8 @@ import { lampPrices, formatPrice } from "./lamp-prices.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const origin = new URL(BASE_URL).origin;
-const ignoredDirectories = new Set([".git", "node_modules", "dist"]);
 const errors = new Set();
-const files = await listFiles(root);
+const files = await listSiteFiles(root);
 const fileSet = new Set(files);
 if ((await fs.readFile(path.join(root, "CNAME"), "utf8")).trim() !== new URL(BASE_URL).hostname) {
   fail("CNAME", "el dominio no coincide con el sitio");
@@ -117,19 +117,6 @@ if (errors.size) {
 } else {
   console.log(`Sitio válido: ${registeredPages.size} páginas de contenido, ${documents.size} HTML y ${referenceCount} referencias locales verificadas.`);
   console.log("Canonical, hreflang, JSON-LD/FAQ, H1, IDs, enlaces y assets: OK.");
-}
-
-async function listFiles(directory) {
-  const result = [];
-  for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
-    const absolute = path.join(directory, entry.name);
-    if (entry.isDirectory() && !ignoredDirectories.has(entry.name)) {
-      result.push(...await listFiles(absolute));
-    } else if (entry.isFile()) {
-      result.push(path.relative(root, absolute).split(path.sep).join("/"));
-    }
-  }
-  return result.sort();
 }
 
 function fileForRoute(route) {
