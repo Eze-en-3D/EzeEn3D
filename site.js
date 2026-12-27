@@ -247,7 +247,7 @@
       rate: 1,
       defaults: {
         filamentKg: 26500,
-        kwh: 140,
+        kwh: 206,
         spareParts: 150000,
         supplies: 0,
       },
@@ -258,7 +258,7 @@
       rate: 1495,
       defaults: {
         filamentKg: 17.73,
-        kwh: 0.09,
+        kwh: 0.14,
         spareParts: 100.33,
         supplies: 0,
       },
@@ -269,7 +269,7 @@
       rate: 1680,
       defaults: {
         filamentKg: 15.77,
-        kwh: 0.08,
+        kwh: 0.12,
         spareParts: 89.29,
         supplies: 0,
       },
@@ -292,7 +292,7 @@
   const moneyFields = ["filamentKg", "kwh", "spareParts", "supplies"];
   const fieldSteps = {
     filamentKg: { ARS: "100", foreign: "0.01" },
-    kwh: { ARS: "10", foreign: "0.01" },
+    kwh: { ARS: "1", foreign: "0.01" },
     watts: "10",
     machineHours: "100",
     spareParts: { ARS: "100", foreign: "0.01" },
@@ -307,7 +307,7 @@
 
   const baseForm = {
     filamentKg: currencyData.ARS.defaults.filamentKg,
-    kwh: 140,
+    kwh: currencyData.ARS.defaults.kwh,
     watts: 120,
     machineHours: 4300,
     spareParts: 150000,
