@@ -16,6 +16,7 @@ import {
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(scriptDirectory, "..");
+const checkOnly = process.argv.includes("--check");
 const assetVersions = Object.fromEntries(
   [
     "styles.css", "site.js", "logo.png", "logo-256.png",
@@ -61,16 +62,27 @@ for (const [pageKey, page] of Object.entries(pages)) {
       locale === "es"
         ? sourcePath
         : path.join(root, routeToFile(page.routes[locale]));
-    fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-    fs.writeFileSync(outputPath, html);
+    emit(outputPath, html);
   }
 }
 
 const sitemap = buildSitemap();
-fs.writeFileSync(path.join(root, "sitemap.xml"), sitemap);
-fs.writeFileSync(path.join(root, "public", "sitemap.xml"), sitemap);
+emit(path.join(root, "sitemap.xml"), sitemap);
+emit(path.join(root, "public", "sitemap.xml"), sitemap);
 
-console.log("Localized static pages and multilingual sitemap generated.");
+if (!process.exitCode) console.log(checkOnly ? "Idiomas y mapas del sitio al día." : "Páginas y mapas del sitio generados.");
+
+function emit(outputPath, content) {
+  if (checkOnly) {
+    if (!fs.existsSync(outputPath) || fs.readFileSync(outputPath, "utf8") !== content) {
+      console.error(`${path.relative(root, outputPath)} desactualizado. Ejecutá npm run build:locales.`);
+      process.exitCode = 1;
+    }
+    return;
+  }
+  fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+  fs.writeFileSync(outputPath, content);
+}
 
 function localizePage(sourceHtml, pageKey, locale) {
   const page = pages[pageKey];

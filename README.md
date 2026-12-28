@@ -26,16 +26,18 @@ Para probar la web en un servidor local:
 npm run serve
 ```
 
-Ese comando abre un servidor local, pero no genera la web final. La web final son los archivos estaticos del proyecto, especialmente los `index.html` de la raiz y de cada carpeta.
+La vista previa usa Node 24 en http://127.0.0.1:4173/ y sólo sirve páginas y recursos públicos. Para agregar un recurso de otro tipo, actualizá la lista de `scripts/serve.mjs` y su prueba.
 
 ## Validar antes de publicar
 
-Despues de editar las paginas o traducciones, regenerar los idiomas y validar los archivos finales:
+Con Node 24, regenerá después de cambiar HTML, CSS, JavaScript o traducciones. El control rápido también comprueba sintaxis, pruebas y archivos generados sin escribir en el árbol.
 
 ```bash
 npm run build:locales
-npm run check
+bash scripts/check.sh
 ```
+
+Para reproducir la prueba de navegación de la PR, ejecutá `npm ci --ignore-scripts`, `npx playwright install chromium` y `npm run smoke`. Abre su propio servidor local y simula las salidas a la tienda y WhatsApp. La guía de [verificación](.claude/skills/verify/SKILL.md) detalla los recorridos.
 
 `check` usa solo modulos incluidos en Node.js, no modifica archivos y termina con un codigo de error si encuentra problemas. Revisa enlaces y assets locales en HTML, CSS y el manifest; anclas y referencias ARIA; IDs duplicados; un H1 por pagina; canonical, idioma y hreflang segun `scripts/i18n-data.mjs`; y JSON-LD parseable con la URL y el idioma correctos de cada pagina indexable. Las paginas 404 no requieren JSON-LD y los archivos de verificacion de Google no se tratan como paginas de contenido. Se excluyen `dist/`, `node_modules/` y `.git/`.
 

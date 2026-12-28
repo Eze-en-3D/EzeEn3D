@@ -1,0 +1,13 @@
+# Revisar los controles y las rutas críticas antes de integrar.
+/package*.json @gaspypm
+/AGENTS.md @gaspypm
+/CLAUDE.md @gaspypm
+/REVIEW.md @gaspypm
+/.claude/ @gaspypm
+/.github/ @gaspypm
+/scripts/ @gaspypm
+/.gitignore @gaspypm
+/CNAME @gaspypm
+/_config.yml @gaspypm
+/site.js @gaspypm
+/calculadora/ @gaspypm
